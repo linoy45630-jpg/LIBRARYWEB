@@ -39,12 +39,16 @@ export function runNarrationTests() {
       const {panel,speech:integrated}=initDialogueController();
       assert.equal(panel.querySelector('strong').textContent,'הינשופה');
       assert.equal(panel.querySelector('p').textContent,approved.welcome);
+      assert.equal(panel.className.includes('is-compact'),false);
+      assert.equal(panel.querySelector('p').hidden,false);
       const controls=panel.querySelectorAll('button'); assert.equal(controls.length,6); assert.ok(controls.every(button=>button.type==='button'));
       controls[0].click(); const old=utterances.at(-1); old.onstart();
       assert.equal(panel.querySelector('.guide-character').dataset.state,'speaking');
       handlers['library-stage-change'][0]({detail:'secret-2'});
       utterances.at(-1).onstart(); old.onend(); assert.equal(integrated.state,'speaking');
       assert.equal(panel.querySelector('p').textContent,approved.secret2Introduction);
+      assert.equal(panel.className.includes('is-compact'),true);
+      assert.equal(panel.querySelector('p').hidden,true);
       controls[3].click(); handlers['library-stage-change'][0]({detail:'completion'}); assert.equal(integrated.muted,true); assert.equal(integrated.state,'idle');
       controls[4].click(); assert.equal(panel.querySelector('strong').textContent,'תולי'); assert.equal(panel.querySelector('p').textContent,approved.completionBody); integrated.stop();
     } finally { globalThis.document=originalDocument; globalThis.window=originalWindow; globalThis.speechSynthesis=originalSynth; globalThis.SpeechSynthesisUtterance=originalUtterance; }

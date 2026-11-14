@@ -46,7 +46,13 @@ export function initDialogueController({ video = false } = {}) {
     const entry = lines[position]; if (!entry) return;
     const ticket = ++viewToken;
     current = { ...entry, onComplete: () => { if (ticket !== viewToken) return; entry.onComplete?.(); if (!cinematic && ticket === viewToken) nextLine(); } };
-    name.textContent = entry.speaker === 'tuli' ? 'תולי' : 'הינשופה'; copy.textContent = entry.displayText; proposal.hidden = !entry.proposed;
+    const showDialogueCopy = cinematic;
+    name.textContent = entry.speaker === 'tuli' ? 'תולי' : 'הינשופה';
+    copy.textContent = entry.displayText;
+    name.hidden = !showDialogueCopy;
+    copy.hidden = !showDialogueCopy;
+    proposal.hidden = !showDialogueCopy || !entry.proposed;
+    panel.classList.toggle('is-compact', !showDialogueCopy);
     panel.dataset.speaker = entry.character; panel.classList.toggle('is-cinematic', cinematic);
     next.hidden = cinematic ? intro.finished : position + 1 >= lines.length;
     characters.set(entry.character, 'idle', entry.expression); speech.setLine(current, { auto });

@@ -35,7 +35,7 @@ http://127.0.0.1:4173/ — כל עוד שרת סביבת העבודה פעיל. 
 
 שאלות 2–4 נשענות על הנוסחים המוצעים באפיון 9 בנובמבר; שאלה 5 וההבהרה במשוב שלה הן הצעות יישום שביקשה המשתמשת במפורש. איננו טוענים שנוסחים אלה אושרו קודם. הנתונים מרוכזים ב-js/assessment-content.js. המפתח previewProvisionalAssessment ב-development-config.js נשמר כתאימות היסטורית בלבד וכבר אינו משמש כתנאי להצגת הבוחן. שאלות ישנות כפולות הוסרו מ-provisional-content.js; שאר הנתונים הזמניים נשמרו.
 
-[דוח השלמת הבוחן](docs/five-question-assessment.md) · [תוצאות הבדיקות](docs/qa/five-question-assessment-tests.json)
+[דוח השלמת הבוחן](docs/five-question-assessment.md) · [תוצאות הבדיקות המאוחדות](docs/qa/immersive-library-tests.json)
 
 ## סיום ועיון חוזר
 
@@ -54,9 +54,9 @@ http://127.0.0.1:4173/ — כל עוד שרת סביבת העבודה פעיל. 
 
 ## אימות
 
-עברו 66 בדיקות לוגיקה ואירועים ב-Node עם DOM מדומה, וכן בדיקות מקור ו-HTTP. אין טענה לבדיקת דפדפן: browser access host לא היה זמין. קלט מקלדת/מגע, קורא מסך ופריסות 1440/1024/768/390 ממתינים לבדיקה ידנית.
+ב־14 בנובמבר 2026 הורצו מחדש כל 119 בדיקות הלוגיקה והאירועים ב-Node עם DOM מדומה, וכולן עברו. בנוסף נבדקה בדפדפן הזרימה המלאה עד מסך הסיום, כולל ולידציה חסרה/חלקית/שגויה/נכונה, ניסיון חוזר, Enter, Escape וחזרת מיקוד. פריסות 1440/1024/768/390 נבדקו ללא גלישה אופקית. בדיקות קורא מסך, מגע פיזי וקול עברי אמיתי עדיין פתוחות.
 
-[תוצאות הבדיקות](docs/qa/five-question-assessment-tests.json). הרצה לדוגמה: node --input-type=module -e "import('./tests/revised-flow.test.mjs').then(async m => console.log(await m.runRevisedFlowTests()))". בדיקות סודות 1–3 נמצאות ב-tests/secret-N.test.mjs.
+[תוצאות הבדיקות המאוחדות](docs/qa/immersive-library-tests.json). הרצה לדוגמה: node --input-type=module -e "import('./tests/revised-flow.test.mjs').then(async m => console.log(await m.runRevisedFlowTests()))". בדיקות סודות 1–3 נמצאות ב-tests/secret-N.test.mjs.
 
 לא בוצעו קומיט, push או שינוי Git. העבודה נעצרת לבדיקת המשתמשת.
 

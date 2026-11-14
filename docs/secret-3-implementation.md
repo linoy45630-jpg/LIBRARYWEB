@@ -43,7 +43,7 @@ secret-3.js מנהל מצב מקומי מפורש. ספרים מסוננים ת�
 
 בנוסף עברו 11 בדיקות סוד 1 ו-12 בדיקות סוד 2. הבדיקות הקיימות לא שונו. בדיקת היקף אישרה שמקטעי HTML של סודות 1–2 והבוחן וקוד האתחול של הבוחן נשארו זהים למצב בתחילת המשימה; גם secret-1.js, secret-2.js ו-components.js לא שונו. קובצי סוד 3 ושרת התצוגה החזירו HTTP 200.
 
-[תוצאות אירועים ורגרסיה](qa/secret-3-event-tests.json) · [בדיקות היקף](qa/secret-3-scope-checks.json) · [טעינת HTTP](qa/secret-3-http-checks.json)
+[תוצאות הבדיקות המאוחדות](qa/immersive-library-tests.json)
 
 ה-DOM המדומה אינו דפדפן. הוא בודק מאזיני click, guards של המצבים, תוכן ומיקוד שמבוצע בקוד, אך לא קלט Enter/Space מקורי, קורא מסך או פריסת CSS. ניסיון פתיחת התצוגה ב-IAB נכשל: The browser access host is unavailable. לא בוצעו בסבב זה בדיקות דפדפן בפועל.
 

@@ -44,7 +44,7 @@
 
 ## קבצים
 
-נוספו `js/cinematic-intro.js`, `tests/cinematic-intro.test.mjs`, ארבע תמונות החיתוך, `cinematic-crops.json`, דוח זה ו-`docs/qa/cinematic-intro-tests.json`.
+נוספו `js/cinematic-intro.js`, `tests/cinematic-intro.test.mjs`, ארבע תמונות החיתוך, `cinematic-crops.json` ודוח זה. תוצאות הבדיקות נשמרות ב-`docs/qa/immersive-library-tests.json`.
 
 עודכנו `index.html`, `css/styles.css`, `js/main.js`, `js/dialogue-controller.js`, `js/speech-controller.js`, `js/character-controller.js`, `tests/narration.test.mjs`, README והערות הנגישות. לא שונו `js/secret-1.js`, `js/secret-2.js`, `js/secret-3.js`, `js/assessment.js`, `js/learning-flow.js` או `js/content.js`.
 

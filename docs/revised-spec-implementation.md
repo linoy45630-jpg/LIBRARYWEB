@@ -62,7 +62,7 @@ previewProvisionalAssessment ב-js/development-config.js הוא false כבריר
 
 כל המחרוזות שמסומנות מאושרות נמצאו באחד משני המקורות. שאלות 2–5 והאפשרויות והמשובים שלהן הועתקו מהחדש. עותק ה-DOCX אומת ב-SHA-256. נבדקו גם מזהים, קישורים ומשאבי HTTP.
 
-[בדיקות אירועים](qa/revised-spec-tests.json) · [בדיקות תוכן](qa/revised-content-checks.json) · [בדיקות משאבים והיקף](qa/revised-static-checks.json)
+[תוצאות הבדיקות המאוחדות](qa/immersive-library-tests.json)
 
 אלה אינן בדיקות דפדפן. ה-fixture אינו מנוע פריסה ואינו שולח קלט מקלדת/עכבר אמיתי או מפעיל קורא מסך. ניסיון IAB נכשל עם The browser access host is unavailable. לא בוצעו בסבב זה בדיקות דפדפן בפועל ואין אישור מלא ל-WCAG או רספונסיביות.
 

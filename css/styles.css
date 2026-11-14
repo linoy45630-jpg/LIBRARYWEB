@@ -442,15 +442,26 @@ body:has(#cinematic-stage[data-playback="paused"]) .environment-layer img { anim
 .voice-preview input { margin-inline-end: 8px; }
 .voice-preview select { max-width: 100%; }
 .voice-preview button { min-height: 44px; margin: 6px; }
+/* Learning stages already show their instructions beside the activity. Keep
+   narration available without repeating the same copy in a large bubble. */
+.integrated-dialogue.is-compact { display: flex; width: min(100%, 430px); align-items: center; gap: 8px; margin-block: 12px; }
+.integrated-dialogue.is-compact .guide-characters { flex: 0 0 72px; width: 72px; padding: 0; margin: 0; }
+.integrated-dialogue.is-compact .speech-bubble { flex: 1 1 auto; min-width: 0; }
+.integrated-dialogue.is-compact .guide-character img { max-height: 96px; }
+.integrated-dialogue.is-compact .speech-bubble::before,
+.integrated-dialogue.is-compact .speech-bubble::after { display: none; }
+.integrated-dialogue.is-compact .speech-bubble-inner { padding: 8px 10px; border: 1px solid var(--gold); border-radius: 8px; background: #fff1d3ed; }
+.integrated-dialogue.is-compact .narration-controls { justify-content: center; }
+.integrated-dialogue.is-compact .narration-activate { margin-top: 4px; }
 @keyframes library-stage-reveal { from { opacity: .3; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @keyframes environment-arrival { from { transform: scale(1); } to { transform: scale(1.025); } }
 @media (max-width: 700px) {
   .header-inner { flex-direction: column; align-items: stretch; padding: 6px 10px 3px; gap: 2px; }
   .brand { flex-direction: row; gap: 8px; align-items: baseline; }
   .brand strong { font-size: 18px; }
-  .nav-links { justify-content: space-between; gap: 0; }
-  .nav-links a { padding: 5px 4px; font-size: 11px; }
-  .progress-state { font-size: 9px; }
+  .nav-links { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0; }
+  .nav-links a { padding: 6px 2px; font-size: 13px; text-align: center; }
+  .progress-state { font-size: 11px; }
   .review-banner span { display: none; }
   .library-page > .library-scene { padding: 14px 12px 24px; }
   .cinematic-heading { padding: 6px 10px; margin-bottom: 10px; }
@@ -459,5 +470,8 @@ body:has(#cinematic-stage[data-playback="paused"]) .environment-layer img { anim
   .library-scene .integrated-dialogue .guide-characters { margin-top: 0; }
   .intro-controls { gap: 4px 12px; font-size: 13px; }
   .library-scene .section-heading { margin-bottom: 14px; }
+  .integrated-dialogue.is-compact { width: min(100%, 430px); }
+  .integrated-dialogue.is-compact .guide-characters { flex-basis: 64px; grid-row: auto; width: 64px; margin: 0; }
+  .integrated-dialogue.is-compact .guide-character img { max-height: 82px; }
 }
 @media (prefers-reduced-motion: reduce) { .environment-layer { transition: none; } .environment-layer img { animation: none !important; transform: none !important; } .library-scene:not([hidden]) { animation: none; } }
