@@ -14,7 +14,7 @@ export async function runAssessmentTests() {
     const document = createTestDocument(); globalThis.document = document;
     const section = document.createElement('section'); section.id = 'assessment'; document.append(section);
     const nodes = {};
-    for (const id of ['assessment-question','assessment-progress','assessment-development-note']) {
+    for (const id of ['assessment-question','assessment-progress']) {
       const node = document.createElement('div'); node.id = id; nodes[id] = node; section.append(node);
     }
     const progress = createProgressState();
@@ -69,7 +69,7 @@ export async function runAssessmentTests() {
     assert.equal(f.model.question.id,'q4');assert.deepEqual(f.model.question.options,['ברק','גולן','אבני','דקל']);assert.equal([...f.model.question.options].sort(compareHebrew)[0],'אבני');assert.equal(f.section.querySelectorAll('.assessment-book-spine').length,4);f.select(2);f.button('בדיקת תשובה').click();f.button('לשאלה הבאה').click();
   });
   check('Question 5 replaces the weak draft and qualifies the comparison to listed options',()=>{
-    const q=f.model.question;assert.equal(q.id,'q5');assert.equal(q.prompt,'איזה שם משפחה מופיע מיד אחרי ברמן בסדר הא׳–ב׳?');assert.deepEqual(q.options,['ברגר','ברוך','ברק','ברמן']);const sorted=[...q.options].sort(compareHebrew);assert.equal(sorted[sorted.indexOf('ברמן')+1],'ברק');assert.equal(q.options[q.answer],'ברק');assert.ok(q.feedback.includes('רק את האפשרויות המוצגות כאן'));assert.ok(q.feedback.includes('שמות משפחה נוספים ביניהם'));assert.equal(q.sourceStatus,'user-requested-revised-proposal');
+    const q=f.model.question;assert.equal(q.id,'q5');assert.equal(q.prompt,'איזה שם משפחה מופיע מיד אחרי ברמן בסדר הא׳–ב׳?');assert.deepEqual(q.options,['ברגר','ברוך','ברק','ברמן']);const sorted=[...q.options].sort(compareHebrew);assert.equal(sorted[sorted.indexOf('ברמן')+1],'ברק');assert.equal(q.options[q.answer],'ברק');assert.ok(q.feedback.includes('רק את האפשרויות המוצגות כאן'));assert.ok(q.feedback.includes('שמות משפחה נוספים ביניהם'));assert.equal(q.sourceStatus,'final-delivery-2026-11-21');
   });
   check('Completion remains locked until question 5 is answered correctly',()=>{
     assert.equal(f.nodes['assessment-progress'].textContent,'שאלה 5 מתוך 5');assert.equal(f.progress.canVisit('completion'),false);assert.ok(f.button('לסיום').hidden);f.select(0);f.button('בדיקת תשובה').click();assert.equal(f.model.index,4);assert.equal(f.completionCount(),0);f.select(2);f.button('בדיקת תשובה').click();assert.equal(f.completionCount(),0);assert.equal(f.button('לסיום').hidden,false);assert.equal(f.button('לסיום').disabled,false);

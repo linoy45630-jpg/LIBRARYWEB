@@ -1,0 +1,30 @@
+{
+  "project": "LIBRARYWEB",
+  "date": "2026-11-21",
+  "automatedTests": {
+    "total": 127,
+    "passed": 127,
+    "failed": 0,
+    "scormTests": 8
+  },
+  "browser": {
+    "fullLearningFlowOutsideLms": "passed",
+    "consoleErrors": 0,
+    "viewports": [390, 768, 1024, 1440],
+    "horizontalOverflow": false,
+    "offlineMessage": "passed"
+  },
+  "scormPackage": {
+    "version": "1.2",
+    "manifestAtZipRoot": true,
+    "fileCount": 45,
+    "ideFilesIncluded": false
+  },
+  "notRun": [
+    "Moodle upload and reports",
+    "Hebrew screen reader",
+    "physical touch device",
+    "installed Hebrew speech voice"
+  ],
+  "note": "This file records factual test results only; it is not the students' personal QA decision table."
+}

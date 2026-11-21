@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<manifest identifier="LIBRARYWEB_SCORM12_20261121" version="1.0"
+  xmlns="http://www.imsproject.org/xsd/imscp_rootv1p1p2"
+  xmlns:adlcp="http://www.adlnet.org/xsd/adlcp_rootv1p2"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xsi:schemaLocation="http://www.imsproject.org/xsd/imscp_rootv1p1p2 imscp_rootv1p1p2.xsd http://www.adlnet.org/xsd/adlcp_rootv1p2 adlcp_rootv1p2.xsd">
+  <metadata>
+    <schema>ADL SCORM</schema>
+    <schemaversion>1.2</schemaversion>
+  </metadata>
+  <organizations default="LIBRARYWEB_ORG">
+    <organization identifier="LIBRARYWEB_ORG">
+      <title>בין השורות — מוצאים ספר בספרייה</title>
+      <item identifier="LIBRARYWEB_ITEM" identifierref="LIBRARYWEB_RESOURCE" isvisible="true">
+        <title>מוצאים ספר בספרייה</title>
+        <adlcp:masteryscore>100</adlcp:masteryscore>
+      </item>
+    </organization>
+  </organizations>
+  <resources>
+    <resource identifier="LIBRARYWEB_RESOURCE" type="webcontent" adlcp:scormtype="sco" href="index.html">
+      <file href="index.html"/>
+      <file href="SCORM_API_wrapper.js"/>
+      <file href="LICENSE-pipwerks.txt"/>
+      <file href="css/styles.css"/>
+      <file href="css/vendor/bootstrap.rtl.min.css"/>
+      <file href="css/vendor/LICENSE-Bootstrap.txt"/>
+      <file href="js/assessment-content.js"/>
+      <file href="js/assessment.js"/>
+      <file href="js/character-controller.js"/>
+      <file href="js/cinematic-intro.js"/>
+      <file href="js/components.js"/>
+      <file href="js/content.js"/>
+      <file href="js/development-config.js"/>
+      <file href="js/dialogue-controller.js"/>
+      <file href="js/dialogue-data.js"/>
+      <file href="js/dialogue-events.js"/>
+      <file href="js/hebrew-order.js"/>
+      <file href="js/learning-flow.js"/>
+      <file href="js/library-environment.js"/>
+      <file href="js/main.js"/>
+      <file href="js/provisional-content.js"/>
+      <file href="js/scorm-service.js"/>
+      <file href="js/secret-1.js"/>
+      <file href="js/secret-2.js"/>
+      <file href="js/secret-3.js"/>
+      <file href="js/speech-controller.js"/>
+      <file href="js/voice-preferences.js"/>
+      <file href="js/voice-preview.js"/>
+      <file href="assets/כניסה קסומה לספריית בין השורות.png"/>
+      <file href="assets/ספרייה קסומה באור זהוב.png"/>
+      <file href="assets/ספרייה קלאסית עם מדרגות לולייניות.png"/>
+      <file href="assets/כרטיס פרטי ספר מעוטר בעברית.png"/>
+      <file href="assets/מסגרת משחק וינטג׳ מוזהבת על קלף.png"/>
+      <file href="assets/מסגרת משחק וינטג׳ מוזהבת עם עיטורי כוכבים.png"/>
+      <file href="assets/derived/components/button-teal-disabled.png"/>
+      <file href="assets/derived/components/button-teal-hover.png"/>
+      <file href="assets/derived/components/button-teal-normal.png"/>
+      <file href="assets/derived/components/owl-welcome.png"/>
+      <file href="assets/derived/components/speech-oval.png"/>
+      <file href="assets/derived/components/speech-rect-bottom.png"/>
+      <file href="assets/derived/components/speech-rect-middle.png"/>
+      <file href="assets/derived/components/speech-rect-top.png"/>
+      <file href="assets/derived/components/tuli-confused.png"/>
+      <file href="assets/derived/components/tuli-excited.png"/>
+    </resource>
+  </resources>
+</manifest>

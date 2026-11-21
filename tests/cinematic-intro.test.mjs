@@ -2,16 +2,16 @@ import assert from 'node:assert/strict';
 import { createIntroSequence, introScenes } from '../js/cinematic-intro.js';
 import { createSpeechController } from '../js/speech-controller.js';
 import { approved } from '../js/content.js';
-import { proposedVideoLink } from '../js/provisional-content.js';
+import { openingLink } from '../js/provisional-content.js';
 
 export function runCinematicTests() {
   const results=[];
   const test=(name,action)=>{action();results.push({test:name,passed:true});};
   let scenes=[], finished=0, cancelled=0, pauses=0, resumes=0;
   const intro=createIntroSequence({onScene:(line,index)=>scenes.push({line,index}),onFinish:()=>finished++,onCancel:()=>cancelled++,onPause:()=>pauses++,onResume:()=>resumes++});
-  test('Opening contains three exact approved scenes and one explicitly proposed link',()=>{
+  test('Opening contains three approved scenes and the final connecting line',()=>{
     assert.deepEqual(introScenes.slice(0,3).map(s=>s.text),approved.scenes.flatMap(s=>s.lines));
-    assert.equal(introScenes[3].text,proposedVideoLink); assert.equal(introScenes[3].proposed,true);
+    assert.equal(introScenes[3].text,openingLink); assert.equal(Boolean(introScenes[3].proposed),false);
     assert.deepEqual(introScenes.map(s=>s.character),['owl','tuli','tuli','owl']); assert.equal(introScenes[2].expression,'confused');
   });
   test('Start displays welcome and does not advance based on a timer',()=>{intro.start(); assert.equal(intro.index,0); assert.equal(scenes.length,1); assert.equal(finished,0);});

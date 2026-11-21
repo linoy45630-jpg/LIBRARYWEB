@@ -9,7 +9,7 @@ import { sampleAuthors } from '../js/provisional-content.js';
 export async function runSecret3Tests() {
   const document = createTestDocument(); globalThis.document = document; globalThis.window = { location: { hash: '' } };
   const section = document.createElement('section'); section.id = 'secret-3'; document.append(section);
-  const ids = ['secret-3-card','secret-3-shelf','author-books','author-choices','author-instruction','author-feedback','author-announcement','author-search-path','author-alphabet','secret-3-completion','secret-3-next','assessment-title','found-book-title','author-draft-note'];
+  const ids = ['secret-3-card','secret-3-shelf','author-books','author-choices','author-instruction','author-feedback','author-announcement','author-search-path','author-alphabet','secret-3-completion','secret-3-next','assessment-title','found-book-title'];
   const html = await readFile(new URL('../index.html', import.meta.url),'utf8'); const nodes = {};
   ids.forEach(id => { assert.ok(html.includes('id="' + id + '"')); const el = document.createElement(id.endsWith('next') ? 'button' : 'div'); el.id = id; nodes[id] = el; (id === 'assessment-title' ? document : section).append(el); });
   nodes['secret-3-shelf'].hidden = true; nodes['secret-3-completion'].hidden = true; nodes['secret-3-next'].disabled = true;

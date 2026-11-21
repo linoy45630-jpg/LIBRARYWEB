@@ -1,6 +1,6 @@
 import { presentDialogue } from './dialogue-events.js';
 import { approved } from './content.js';
-import { sampleBook, sampleAuthors, secret3Draft } from './provisional-content.js';
+import { sampleBook, sampleAuthors, secret3SupportCopy } from './provisional-content.js';
 import { createBookCard, createDialogue } from './components.js';
 import { HEBREW_ALPHABET, compareHebrew, normalizeHebrew } from './hebrew-order.js';
 
@@ -18,7 +18,6 @@ export function initSecret3({ onComplete = () => {} } = {}) {
   const original = [...sampleAuthors].sort((a, b) => compareHebrew(a.surname, b.surname));
   let visible = original, state = 'surname', activeLetter = -1, announcements = 0;
   const elements = new Map();
-  function draftNote(show) { const note = get('author-draft-note'); if (note) note.hidden = !show; }
   function announce(value) { presentDialogue('secret-3', instruction.textContent && instruction.textContent !== value ? [value, instruction.textContent] : value); feedback.textContent = value; live.textContent = (++announcements) + '. ' + value; }
   function letters(node, value, active) {
     node.replaceChildren();
@@ -36,7 +35,6 @@ export function initSecret3({ onComplete = () => {} } = {}) {
     button.addEventListener('click', () => {
       if (state !== 'find-book') return;
       if (author.surname !== sampleBook.surname || author.title !== sampleBook.title) { announce(approved.secret3Incorrect); return; }
-      draftNote(false);
       state = 'completed'; section.dataset.searchState = state;
       instruction.textContent = sampleBook.title;
       elements.forEach(item => { item.button.disabled = false; item.button.setAttribute('aria-disabled', 'true'); });
@@ -56,7 +54,6 @@ export function initSecret3({ onComplete = () => {} } = {}) {
   }
   function setState(value, text, letter) {
     state = value; activeLetter = letter; section.dataset.searchState = value;
-    draftNote(value === 'comparison');
     instruction.textContent = text; presentDialogue('secret-3', text); choices.replaceChildren(); draw(); instruction.focus({ preventScroll: true });
   }
   function choice(label, action) {
@@ -68,7 +65,7 @@ export function initSecret3({ onComplete = () => {} } = {}) {
     [...new Set(original.map(author => normalizeHebrew(author.surname)[0]))].forEach(letter => {
       choice(letter + ' · ' + original.filter(a => normalizeHebrew(a.surname)[0] === letter).map(a => a.surname).join(', '), () => {
         if (state !== 'first-letter') return;
-        if (letter !== target[0]) { draftNote(true); announce(secret3Draft.firstHint); return; }
+        if (letter !== target[0]) { announce(secret3SupportCopy.firstHint); return; }
         visible = original.filter(a => normalizeHebrew(a.surname)[0] === letter);
         get('author-search-path').textContent = sampleBook.genre + ' ← ' + letter;
         secondLetter(); announce(approved.secret3NarrowPrompt);
@@ -77,19 +74,19 @@ export function initSecret3({ onComplete = () => {} } = {}) {
   }
   function secondLetter() {
     setState('second-letter', approved.secret3NarrowPrompt, 1);
-    secret3Draft.secondLetterChoices.forEach(letter => choice(target[0] + letter, () => {
+    secret3SupportCopy.secondLetterChoices.forEach(letter => choice(target[0] + letter, () => {
       if (state !== 'second-letter') return;
-      if (letter !== target[1]) { draftNote(true); announce(secret3Draft.secondHint); return; }
+      if (letter !== target[1]) { announce(secret3SupportCopy.secondHint); return; }
       visible = visible.filter(a => normalizeHebrew(a.surname).startsWith(target.slice(0, 2)));
       get('author-search-path').textContent = sampleBook.genre + ' ← ' + target.slice(0, 2);
-      compareFurther(); announce(secret3Draft.secondCorrect);
+      compareFurther(); announce(secret3SupportCopy.secondCorrect);
     }));
   }
   function compareFurther() {
-    setState('comparison', secret3Draft.thirdPrompt, 2);
+    setState('comparison', secret3SupportCopy.thirdPrompt, 2);
     const guide = get('author-alphabet'); guide.hidden = false; guide.replaceChildren();
     [...HEBREW_ALPHABET].forEach(letter => { const span = document.createElement(letter === target[2] ? 'mark' : 'span'); span.textContent = letter; guide.append(span); });
-    choice(secret3Draft.continueSearch, () => { if (state === 'comparison') setState('find-book', approved.secret3FindPrompt, 2); });
+    choice(secret3SupportCopy.continueSearch, () => { if (state === 'comparison') setState('find-book', approved.secret3FindPrompt, 2); });
   }
   section.dataset.searchState = state; instruction.textContent = approved.secret3SurnamePrompt;
   draw(); // Target is present from initialization, not added on success.

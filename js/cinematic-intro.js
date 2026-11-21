@@ -1,12 +1,12 @@
 import { approved } from './content.js';
-import { proposedVideoLink } from './provisional-content.js';
+import { openingLink } from './provisional-content.js';
 import { normalizeDialogue } from './dialogue-data.js';
 
 export const introScenes = [
   { speaker: 'owl', displayText: approved.scenes[0].lines[0], expression: 'idle', background: 'entrance', scene: 1 },
   { speaker: 'tuli', displayText: approved.scenes[1].lines[0], expression: 'excited', background: 'panorama', scene: 2 },
   { speaker: 'tuli', displayText: approved.scenes[2].lines[0], expression: 'confused', background: 'panorama', scene: 2 },
-  { speaker: 'owl', displayText: proposedVideoLink, expression: 'encouraging', proposed: true, background: 'main', scene: 3 }
+  { speaker: 'owl', displayText: openingLink, expression: 'encouraging', background: 'main', scene: 3 }
 ].map(normalizeDialogue);
 
 // No timed dialogue advancement. Speech completion or the learner advances scenes.

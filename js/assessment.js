@@ -47,6 +47,14 @@ export function createAssessmentState() {
       if (index + 1 < questions.length) { index += 1; return 'question'; }
       return 'completed';
     },
+    submission() {
+      return questions.map((question, questionIndex) => ({
+        id: question.id,
+        type: question.type,
+        value: question.type === 'sequence' ? [...answers[questionIndex].order] : answers[questionIndex].selected,
+        passed: answers[questionIndex].passed
+      }));
+    },
     reviewFirst() { index = 0; }
   };
 }
@@ -55,9 +63,6 @@ export function initAssessment({ onComplete = () => {} } = {}) {
   const section = document.querySelector('#assessment');
   const host = section.querySelector('#assessment-question');
   const progress = section.querySelector('#assessment-progress');
-  const flag = section.querySelector('#assessment-development-note');
-  flag.hidden = false;
-  flag.textContent = 'גרסת עבודה לבדיקה: חמש השאלות פעילות. נוסח שאלה 5 הוא הצעה מעודכנת לביקורת.';
   const model = createAssessmentState();
   let dragged = null;
   function render(focus = false) {
@@ -66,7 +71,6 @@ export function initAssessment({ onComplete = () => {} } = {}) {
     progress.textContent = `שאלה ${model.index + 1} מתוך 5`;
     const heading = document.createElement('h3'); heading.id = 'current-question-title'; heading.textContent = question.prompt; heading.setAttribute('tabindex', '-1');
     host.append(heading);
-    if (question.proposalLabel) { const badge = document.createElement('p'); badge.className = 'pending-note'; badge.textContent = question.proposalLabel; host.append(badge); }
     const body = document.createElement('div'); body.className = 'assessment-question-body';
     const controls = document.createElement(question.type === 'single' ? 'fieldset' : 'div'); controls.className = 'question-controls';
     if (question.presentation === 'card') { body.classList.add('with-card'); const card = createBookCard(sampleBook); card.classList.add('assessment-context-card'); body.append(card); }

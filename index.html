@@ -4,19 +4,23 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="מוצאים ספר בספרייה — יחידת למידה לילדי כיתות ד׳–ו׳ בספרייה העירונית לילדים בין השורות.">
+  <meta name="author" content="צוות פרויקט בין השורות">
+  <meta name="keywords" content="ספרייה, איתור ספרים, למידה אינטראקטיבית, כיתות ד–ו">
   <meta name="theme-color" content="#124b4b">
   <title>מוצאים ספר בספרייה | בין השורות</title>
+  <link rel="icon" type="image/png" href="assets/derived/components/owl-welcome.png">
   <link rel="stylesheet" href="css/vendor/bootstrap.rtl.min.css">
   <link rel="stylesheet" href="css/styles.css">
+  <script src="SCORM_API_wrapper.js"></script>
   <script type="module" src="js/main.js"></script>
 </head>
 <body>
   <div id="library-environment" class="library-environment" data-background="entrance" aria-hidden="true"><div class="environment-layer is-visible"><img alt="" width="1672" height="941" fetchpriority="high"></div><div class="environment-layer"><img alt="" width="1672" height="941"></div></div>
   <a class="skip-link" href="#main">דילוג לתוכן הראשי</a>
-  <div class="review-banner" role="note">גרסת פיתוח · אפיון 9 בנובמבר <span>הרקע זמני. כל חמש שאלות הבוחן פעילות בגרסת העבודה.</span></div>
   <header class="site-header">
     <div class="header-inner">
-      <a class="brand" href="#opening" aria-label="בין השורות — לפתיחה"><strong>בין השורות</strong><span>הספרייה העירונית לילדים</span></a>
+      <a class="brand" href="#opening" aria-label="בין השורות — לפתיחה"><img class="brand-logo" src="assets/derived/components/owl-welcome.png" alt=""><span class="brand-copy"><strong>בין השורות</strong><span>הספרייה העירונית לילדים</span></span></a>
+      <p class="learner-context"><span>שלום, <strong id="learner-name">לומדת או לומד יקרים</strong></span><span id="lms-status" role="status" aria-live="polite">בודקים חיבור למערכת הלמידה.</span></p>
       <nav aria-label="התקדמות ביחידת הלמידה">
         <ul class="nav-links"><li><a href="#opening">פתיחה <span class="progress-state">כאן עכשיו</span></a></li><li><a href="#secret-1" aria-disabled="true">סוד 1 <span class="progress-state">נעול</span></a></li><li><a href="#secret-2" aria-disabled="true">סוד 2 <span class="progress-state">נעול</span></a></li><li><a href="#secret-3" aria-disabled="true">סוד 3 <span class="progress-state">נעול</span></a></li><li><a href="#assessment" aria-disabled="true">בוחן <span class="progress-state">נעול</span></a></li></ul>
       </nav>
@@ -53,9 +57,8 @@
       <div class="section-heading"><p class="eyebrow">הסוד השלישי</p><h2 id="secret-3-title">בעקבות שם המחבר</h2></div>
       <div id="secret-3-tuli-introduction"></div>
       <div data-dialogue="secret3Explanation"></div><p data-copy="secret3LetterIntroduction"></p>
-      <p class="pending-note">שמות הספרים והמחברים בדוגמה זמניים. הוראות עזר המסומנות כטיוטה ממתינות לאישור.</p>
       <div class="row g-4 align-items-start lesson-grid"><div class="col-lg-5"><div id="secret-3-card"></div></div><div class="col-lg-7">
-        <p id="author-draft-note" class="pending-note" hidden>טיוטת הוראת עזר — לאישור</p><h3 id="author-instruction" tabindex="-1"></h3>
+        <h3 id="author-instruction" tabindex="-1"></h3>
         <div id="secret-3-shelf" hidden><div class="shelf-sign">פנטזיה</div><p id="author-search-path" class="sample-note">פנטזיה</p><div class="author-shelf" aria-label="ספרים לפי הסדר האלפביתי של שמות המשפחה"><ul id="author-books"></ul><div class="wood-shelf" aria-hidden="true"></div></div></div>
         <div id="author-alphabet" class="alphabet-guide" role="group" aria-label="האלף־בית העברי לפי הסדר" hidden></div>
         <div id="author-choices" class="author-choices" role="group" aria-labelledby="author-instruction"></div>
@@ -67,10 +70,9 @@
     <section hidden id="assessment" class="assessment library-scene" aria-labelledby="assessment-title">
       <div class="section-heading"><p class="eyebrow">הבוחן המסכם</p><h2 id="assessment-title">בודקים מה למדנו!</h2></div>
       <div data-dialogue="assessmentIntroduction"></div>
-      <p id="assessment-development-note" class="pending-note">גרסת עבודה לבדיקה: חמש השאלות פעילות. נוסח שאלה 5 הוא הצעה מעודכנת לביקורת.</p>
       <p id="assessment-progress" class="question-number">שאלה 1 מתוך 5</p>
       <div id="assessment-question" class="question"></div>
-      <p class="pending-note">ללא ציון מספרי וללא מגבלת זמן. אפשר לנסות שוב.</p>
+      <p class="stage-note">ללא ציון מספרי וללא מגבלת זמן. אפשר לנסות שוב.</p>
     </section>
     <section hidden id="completion" class="completion library-scene" aria-labelledby="completion-title">
       <h2 id="completion-title" data-copy="completionTitle"></h2><p data-copy="completionBody"></p><p data-copy="completionAction"></p>
@@ -78,7 +80,7 @@
       <button id="completion-home" type="button" class="asset-button">למסך הראשי</button><button id="completion-review" type="button" class="text-link">ללמוד שוב</button>
     </section>
   </main>
-  <footer class="site-footer"><strong>בין השורות</strong><span>מוצאים ספר בספרייה</span><p>הרקע זמני · פרטי זכויות וקרדיטים יושלמו לאחר אימות המקורות.</p></footer>
+  <footer class="site-footer"><strong>בין השורות</strong><span>מוצאים ספר בספרייה</span><p>Bootstrap 5.3.3 ו־pipwerks SCORM API Wrapper משמשים ברישיון MIT. האיורים נמסרו כחלק מחומרי הפרויקט; יש להשלים את פרטי המקור והרישיון לפני הגשה.</p></footer>
   <dialog id="component-dialog" class="instruction-dialog" aria-labelledby="dialog-title" aria-describedby="dialog-copy"><div class="dialog-surface"><button type="button" class="close-dialog" aria-label="סגירת החלונית" autofocus>×</button><p class="eyebrow">הינשופה</p><h2 id="dialog-title"></h2><p id="dialog-copy"></p><div id="dialog-book-card" hidden></div><button type="button" class="asset-button close-dialog-action">סגירה</button></div></dialog>
 </body>
 </html>

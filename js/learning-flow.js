@@ -12,7 +12,7 @@ export function createProgressState() {
   };
 }
 
-export function initLearningFlow() {
+export function initLearningFlow({ onVisit = () => {} } = {}) {
   const progress = createProgressState();
   const nav = [...document.querySelectorAll('.nav-links a')];
   const panels = STAGES.map(id => document.getElementById(id));
@@ -34,6 +34,7 @@ export function initLearningFlow() {
   function visit(id, focus = true) {
     if (!progress.visit(id)) return false;
     update();
+    onVisit(id);
     window.dispatchEvent?.(new CustomEvent('library-stage-change', { detail: id }));
     window.history.replaceState(null, '', `#${id}`);
     if (focus) {
@@ -57,5 +58,10 @@ export function initLearningFlow() {
   // Reviewing again keeps completed activities and opened books intact.
   document.getElementById('completion-review').addEventListener('click', () => visit('secret-1'));
   visit('opening', false);
-  return { complete(id) { const done = progress.complete(id); update(); return done; }, visit, progress };
+  return {
+    complete(id) { const done = progress.complete(id); update(); return done; },
+    unlockForReview() { STAGES.slice(0, -1).forEach(id => progress.complete(id)); update(); },
+    visit,
+    progress
+  };
 }

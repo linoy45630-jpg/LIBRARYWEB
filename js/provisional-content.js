@@ -1,4 +1,4 @@
-// Fictional working examples; titles and non-target first names await final approval.
+// Fictional examples confirmed for the final learning flow on November 21, 2026.
 export const sampleBook = { title: 'סוד הדרקון הכחול', firstName: 'נועה', surname: 'ברק', genre: 'פנטזיה', year: '—' };
 export const sampleAuthors = [
   { firstName: 'יעל', surname: 'אבני', title: 'האוצר שבעליית הגג' },
@@ -11,10 +11,10 @@ export const sampleAuthors = [
 export const introMedia = { video: null, captions: null, poster: null };
 // PROVISIONAL optional Secret 1 check: disabled and never rendered for learners.
 export const secret1OptionalCheck = { enabled: false, prompt: 'תולי רוצה לדעת מי כתב את הספר. על איזה פרט בכרטיס צריך ללחוץ?', correctField: 'author' };
-// PROVISIONAL connecting video dialogue is not an approved transcript.
-export const proposedVideoLink = 'אל דאגה, תולי! נגלה יחד שלושה סודות שיעזרו לנו למצוא את הספר.';
-// PROVISIONAL microcopy only where the new specification has no full wording.
-export const secret3Draft = {
+// Final connecting line for the accessible illustrated opening.
+export const openingLink = 'אל דאגה, תולי! נגלה יחד שלושה סודות שיעזרו לנו למצוא את הספר.';
+// Supporting microcopy completes the approved Secret 3 interaction.
+export const secret3SupportCopy = {
   secondPrompt: 'האות השנייה בכרטיס מודגשת. בחרו את קבוצת שתי האותיות המתאימה.',
   secondLetterChoices: ['ג', 'ר', 'מ'],
   secondCorrect: 'כל שמות המשפחה בקבוצה מתחילים בבר. נבדוק עכשיו את האות השלישית.',

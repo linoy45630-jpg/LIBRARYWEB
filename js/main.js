@@ -8,6 +8,7 @@ import { initSecret2 } from './secret-2.js';
 import { initSecret3 } from './secret-3.js';
 import { initLearningFlow } from './learning-flow.js';
 import { initAssessment } from './assessment.js';
+import { buildAssessmentInteractions, initScormIntegration } from './scorm-service.js';
 
 document.querySelectorAll('[data-copy]').forEach(node => { node.textContent = approved[node.dataset.copy]; });
 document.querySelectorAll('[data-dialogue]').forEach(node => node.append(createDialogue(approved[node.dataset.dialogue])));
@@ -38,11 +39,18 @@ document.querySelector('#intro-replay').addEventListener('click', () => {
   if (video) { video.currentTime = 0; video.play().catch(() => video.focus()); }
 
 });
-const flow = initLearningFlow();
+const scorm = initScormIntegration();
+const flow = initLearningFlow({ onVisit: stage => scorm.saveLocation(stage) });
+if (scorm.reviewMode) flow.unlockForReview();
 initSecret1({ onComplete: () => flow.complete('secret-1') });
 initSecret2({ onComplete: () => flow.complete('secret-2') });
 initSecret3({ onComplete: () => flow.complete('secret-3') });
-initAssessment({ onComplete: () => { flow.complete('assessment'); flow.visit('completion'); } });
+let assessment;
+assessment = initAssessment({ onComplete: () => {
+  scorm.completeAssessment(buildAssessmentInteractions(assessment.submission()));
+  flow.complete('assessment');
+  flow.visit('completion');
+} });
 
 const dialogue = initDialogueController({ video: !!introMedia.video });
 if (voicePreviewEnabled()) initVoicePreview(dialogue.speech);

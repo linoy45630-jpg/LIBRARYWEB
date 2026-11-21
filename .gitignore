@@ -13,6 +13,8 @@
 Thumbs.db
 .DS_Store
 node_modules/
+.idea/
+dist/
 
 # Redundant image extracts from the unrelated presentation.
 # Keep local inspection copies; these are not website or instructional assets.
