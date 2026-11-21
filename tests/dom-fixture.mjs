@@ -11,8 +11,13 @@ export function createTestDocument() {
         if (enabled) list.add(name); else list.delete(name); this.className = [...list].join(' ');
       } };
     }
-    append(...nodes) { this.children.push(...nodes); }
-    replaceChildren(...nodes) { this.children = [...nodes]; }
+    append(...nodes) {
+      for (const node of nodes) {
+        if (node.parentNode) node.parentNode.children.splice(node.parentNode.children.indexOf(node), 1);
+        node.parentNode = this; this.children.push(node);
+      }
+    }
+    replaceChildren(...nodes) { for (const child of this.children) child.parentNode = null; this.children = []; this.append(...nodes); }
     setAttribute(key, value) { this.attributes[key] = String(value); }
     getAttribute(key) { return this.attributes[key]; }
     addEventListener(type, handler) { (this.listeners[type] ??= []).push(handler); }
@@ -36,6 +41,7 @@ export function createTestDocument() {
       visit(this); return found;
     }
     querySelector(selector) { return this.querySelectorAll(selector)[0] ?? null; }
+    closest(selector) { for(let node=this;node;node=node.parentNode){if(selector.startsWith('#')?node.id===selector.slice(1):selector.startsWith('.')?node.className.split(' ').includes(selector.slice(1)):node.tagName===selector)return node;}return null; }
   }
   document = new Element('document');
   document.createElement = tag => new Element(tag);

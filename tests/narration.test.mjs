@@ -1,3 +1,4 @@
+import { paginateDialogue } from '../js/dialogue-pagination.js';
 import assert from 'node:assert/strict';
 import { createSpeechController } from '../js/speech-controller.js';
 import { createCharacters } from '../js/character-controller.js';
@@ -46,9 +47,9 @@ export function runNarrationTests() {
       assert.equal(panel.querySelector('.guide-character').dataset.state,'speaking');
       handlers['library-stage-change'][0]({detail:'secret-2'});
       utterances.at(-1).onstart(); old.onend(); assert.equal(integrated.state,'speaking');
-      assert.equal(panel.querySelector('p').textContent,approved.secret2Introduction);
-      assert.equal(panel.className.includes('is-compact'),true);
-      assert.equal(panel.querySelector('p').hidden,true);
+      assert.equal(panel.querySelector('p').textContent,paginateDialogue(approved.secret2Introduction)[0].displayText);
+      assert.equal(panel.className.includes('is-compact'),false);
+      assert.equal(panel.querySelector('p').hidden,false);
       controls[3].click(); handlers['library-stage-change'][0]({detail:'completion'}); assert.equal(integrated.muted,true); assert.equal(integrated.state,'idle');
       controls[4].click(); assert.equal(panel.querySelector('strong').textContent,'תולי'); assert.equal(panel.querySelector('p').textContent,approved.completionBody); integrated.stop();
     } finally { globalThis.document=originalDocument; globalThis.window=originalWindow; globalThis.speechSynthesis=originalSynth; globalThis.SpeechSynthesisUtterance=originalUtterance; }

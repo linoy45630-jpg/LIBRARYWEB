@@ -11,6 +11,11 @@
   <link rel="icon" type="image/png" href="assets/derived/components/owl-welcome.png">
   <link rel="stylesheet" href="css/vendor/bootstrap.rtl.min.css">
   <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/speech-bubble.css">
+  <link rel="stylesheet" href="css/secret-1-books.css">
+  <link rel="stylesheet" href="css/secret-1-shelf.css">
+  <link rel="stylesheet" href="css/scene-dialogue.css">
+  <link rel="stylesheet" href="css/secret-1-reading.css">
   <script src="SCORM_API_wrapper.js"></script>
   <script type="module" src="js/main.js"></script>
 </head>
@@ -37,12 +42,27 @@
       <template id="intro-video-template"><figure><video controls preload="metadata" playsinline aria-label="סרטון הפתיחה"><track kind="captions" srclang="he" label="עברית"></video><figcaption>תמליל סרטון הפתיחה</figcaption></figure></template>
     </section>
     <section id="storyboard" class="intro-transcript" hidden aria-labelledby="story-title"><h2 id="story-title">תמליל הפתיחה</h2><div id="opening-scenes"></div></section>
-    <section hidden id="secret-1" class="lesson library-scene" aria-labelledby="secret-1-title">
+    <section hidden id="secret-1" class="lesson library-scene" data-book-state="closed" aria-labelledby="secret-1-title">
       <div class="section-heading"><p class="eyebrow">הסוד הראשון</p><h2 id="secret-1-title">לכל ספר יש מקום מיוחד</h2></div>
-      <div data-dialogue="secret1Instruction"></div>
-      <p class="stage-note" id="books-status" role="status" aria-live="polite" aria-atomic="true">ספר 1 זמין. ספרים 2–4 נעולים.</p>
+      <div class="secret-1-content row g-3 align-items-center">
+        <div id="secret-1-guide-zone" class="col-12 col-lg-12"><div id="secret-1-guide"></div><div id="secret-1-guide-audio" class="secret-1-audio" aria-label="קריינות ההנחיה"></div></div>
+        <div id="secret-1-reading" class="col-12 col-lg-8" role="region" aria-labelledby="secret-1-book-title" hidden>
+          <div id="secret-1-book-actions" class="secret-1-book-actions" hidden><button id="secret-1-replay" type="button" class="asset-button">האזנה חוזרת</button><button id="secret-1-close-book" type="button" class="asset-button">סגירת הספר</button></div>
+          <div class="secret-1-reading-composition">
+            <article id="secret-1-open-book" class="secret-1-open-book" data-phase="closed">
+              <div class="secret-1-pages">
+                <div class="secret-1-page secret-1-text-page"><h3 id="secret-1-book-title" tabindex="-1"></h3><p id="secret-1-book-copy"></p></div>
+                <div class="secret-1-page secret-1-art-page"><div id="secret-1-card" hidden></div><div id="secret-1-page-vignette" aria-hidden="true"><span></span><span></span><span></span></div></div>
+              </div>
+              <div id="secret-1-spread-cover" class="secret-1-spread-cover" aria-hidden="true"><span id="secret-1-spread-cover-title"></span></div>
+            </article>
+            <div class="secret-1-narrator"><div id="secret-1-tuli"></div><span>תולי</span><div id="secret-1-book-audio" class="secret-1-audio" aria-label="קריינות תולי"></div></div>
+          </div>
+        </div>
+      </div>
       <div class="discovery-shelf" aria-describedby="books-status"><ol id="discovery-books" class="discovery-books"></ol><div class="wood-shelf" aria-hidden="true"></div></div>
-      <div id="secret-1-summary" hidden aria-live="polite"></div>
+      <p class="stage-note" id="books-status" role="status" aria-live="polite" aria-atomic="true">ספר 1 זמין. ספרים 2–4 נעולים.</p>
+      <div id="secret-1-summary" hidden></div>
       <div class="section-bottom"><span>ארבעה ספרים · סוד אחד</span><button id="secret-1-next" type="button" class="text-link" aria-controls="secret-2" disabled>לסוד השני <span aria-hidden="true">←</span></button></div>
     </section>
     <section hidden id="secret-2" class="lesson library-scene" aria-labelledby="secret-2-title">

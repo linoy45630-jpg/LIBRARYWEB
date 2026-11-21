@@ -2,6 +2,7 @@ import { presentDialogue } from './dialogue-events.js';
 import { approved } from './content.js';
 import { sampleBook } from './provisional-content.js';
 import { createBookCard, createDialogue } from './components.js';
+import { initSceneBookPresentation } from './secret-1-reading.js';
 
 // A book is completed when its popup is closed, including with Escape.
 // Only a contiguous completed prefix can unlock the next book. Reload resets it.
@@ -12,6 +13,7 @@ export function initSecret1({ onComplete = () => {} } = {}) {
   const summary = document.querySelector('#secret-1-summary');
   const next = document.querySelector('#secret-1-next');
   const status = document.querySelector('#books-status');
+  const presentation = initSceneBookPresentation({ dialog, cardSlot });
   let completedCount = 0;
   let activeIndex = null;
   let opener = null;
@@ -34,10 +36,11 @@ export function initSecret1({ onComplete = () => {} } = {}) {
       cardSlot.replaceChildren();
       cardSlot.hidden = index < 2;
       if (index >= 2) cardSlot.append(createBookCard(sampleBook));
-      dialog.showModal();
-      presentDialogue('secret-1', book.text, { inDialog: true });
+      if (presentation) presentation.open(index); else dialog.showModal();
+      if (presentation) presentDialogue('secret-1', { speaker: 'tuli', displayText: book.text }, { presentation: 'book', characterTarget: 'secret-1-tuli', controlTarget: 'secret-1-book-audio', guideText: approved.secret1Instruction });
+      else presentDialogue('secret-1', book.text, { inDialog: true });
       dialog.scrollTop = 0;
-      dialog.querySelector('.close-dialog').focus({ preventScroll: true });
+      if (presentation) presentation.focus(); else dialog.querySelector('.close-dialog').focus({ preventScroll: true });
     });
     return button;
   });
@@ -91,4 +94,5 @@ export function initSecret1({ onComplete = () => {} } = {}) {
     heading.focus({ preventScroll: true });
   });
   renderProgress();
+  presentation?.attach(buttons);
 }

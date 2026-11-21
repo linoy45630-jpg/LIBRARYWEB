@@ -15,10 +15,10 @@ export function runCinematicTests() {
     assert.deepEqual(introScenes.map(s=>s.character),['owl','tuli','tuli','owl']); assert.equal(introScenes[2].expression,'confused');
   });
   test('Start displays welcome and does not advance based on a timer',()=>{intro.start(); assert.equal(intro.index,0); assert.equal(scenes.length,1); assert.equal(finished,0);});
-  test('Speech completion advances scenes in order',()=>{scenes.at(-1).line.onComplete(); assert.equal(intro.index,1); scenes.at(-1).line.onComplete(); assert.equal(intro.index,2);});
+  test('Speech completion waits; explicit next advances scenes in order',()=>{scenes.at(-1).line.onComplete(); assert.equal(intro.index,0);intro.next();assert.equal(intro.index,1);scenes.at(-1).line.onComplete();assert.equal(intro.index,1);intro.next();assert.equal(intro.index,2);});
   test('Pause defers speech-end advancement and invokes speech pause hook',()=>{intro.pause(); scenes.at(-1).line.onComplete(); intro.next(); assert.equal(intro.index,2); assert.equal(pauses,1);});
-  test('Resume consumes deferred completion once',()=>{intro.resume(); assert.equal(resumes,1); assert.equal(intro.index,3);});
-  test('Final speech completion reveals continuation without navigating to learning',()=>{scenes.at(-1).line.onComplete(); assert.equal(intro.finished,true); assert.equal(finished,1); assert.equal(intro.index,3);});
+  test('Resume never consumes speech completion; the learner advances',()=>{intro.resume(); assert.equal(resumes,1);assert.equal(intro.index,2);intro.next();assert.equal(intro.index,3);});
+  test('Final speech completion waits for explicit Continue before finishing',()=>{scenes.at(-1).line.onComplete();assert.equal(intro.finished,false);assert.equal(finished,0);intro.next();assert.equal(intro.finished,true);assert.equal(finished,1);assert.equal(intro.index,3);});
   test('Replay resets opening; old callbacks cannot skip the new first scene',()=>{const old=scenes.at(-1).line.onComplete;intro.start();old();assert.equal(intro.index,0);assert.equal(intro.finished,false);});
   test('Skip cancels pending speech and reveals continuation',()=>{const old=scenes.at(-1).line.onComplete;const count=cancelled;intro.skip();old();assert.equal(intro.finished,true);assert.equal(intro.index,0);assert.ok(cancelled>count);});
   test('Manual next works without audio and cannot run after cancellation',()=>{intro.start();intro.next();assert.equal(intro.index,1);intro.cancel();intro.next();assert.equal(intro.index,1);});

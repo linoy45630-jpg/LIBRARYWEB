@@ -354,10 +354,7 @@ button.author-surname { border: 0; background: none; padding: 3px; min-height: 4
 .integrated-dialogue .guide-character { display: none; opacity: 1; }
 .integrated-dialogue .guide-character.is-active { display: block; }
 .integrated-dialogue .guide-character img { height: auto; max-height: 220px; object-fit: contain; }
-.speech-bubble::before, .speech-bubble::after { content: ''; display: block; width: 100%; background-repeat: no-repeat; background-size: 100% auto; }
-.speech-bubble::before { aspect-ratio: 754 / 110; background-image: url('../assets/derived/components/speech-rect-top.png'); }
-.speech-bubble::after { aspect-ratio: 754 / 150; background-image: url('../assets/derived/components/speech-rect-bottom.png'); }
-.speech-bubble-inner { padding: 0 9%; background: url('../assets/derived/components/speech-rect-middle.png') top center / 100% auto repeat-y; color: #352517; }
+.speech-bubble-inner { padding: 0 9%; background: none; color: #352517; }
 .speech-bubble-inner > p { margin: 8px 0 12px; line-height: 1.65; font-size: 17px; }
 .speech-bubble-inner > strong { color: var(--teal-deep); }
 .narration-controls { gap: 5px; }

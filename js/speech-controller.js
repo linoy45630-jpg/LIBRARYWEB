@@ -14,10 +14,11 @@ export function createSpeechController({ synthesis = globalThis.speechSynthesis,
     line = current;
     if (!line || !enabled || muted) return false;
     const ticket = token;
-    const active = () => ticket === token;
+    let settled = false;
+    const active = () => ticket === token && !settled;
     const start = () => { if (active()) { clearWatchdog(); update('speaking'); } };
-    const finish = () => { if (!active()) return; clearWatchdog(); update('idle'); line.onComplete?.(); };
-    const error = event => { if (active()) { clearWatchdog(); update(event?.error === 'not-allowed' ? 'blocked' : 'error'); } };
+    const finish = () => { if (!active()) return; settled = true; clearWatchdog(); update('idle'); line.onComplete?.(); };
+    const error = event => { if (active()) { settled = true; clearWatchdog(); update(event?.error === 'not-allowed' ? 'blocked' : 'error'); } };
     try {
       if (line.audioSrc && AudioClass) {
         media = new AudioClass(line.audioSrc); media.onplaying = start; media.onended = finish; media.onerror = error;
@@ -39,13 +40,14 @@ export function createSpeechController({ synthesis = globalThis.speechSynthesis,
       synthesis.speak(utterance); return true;
     } catch { error(); return false; }
   }
-  synthesis?.addEventListener?.('voiceschanged', () => {
+  const voicesChanged = () => {
     // An already-enabled learner may be waiting for asynchronous voice loading.
     // Read only the current line; old scene callbacks remain invalidated.
     if (state === 'unavailable' && voices().length) {
       if (enabled && !muted && current) play(); else update('idle');
     }
-  });
+  };
+  synthesis?.addEventListener?.('voiceschanged', voicesChanged);
   return {
     get state() { return state; }, get muted() { return muted; }, get enabled() { return enabled; }, get current() { return current; }, voices, preferences,
     setLine(line, { auto = true } = {}) { stop(); current = line ? normalizeDialogue(line) : null; if (auto && enabled && !muted) play(current); },
@@ -57,6 +59,7 @@ export function createSpeechController({ synthesis = globalThis.speechSynthesis,
       const played = play({ ...current, onComplete: null }, { pronunciation }); current = original; return played;
     },
     enable() { enabled = true; return play(); }, replay() { enabled = true; return play(); }, stop,
+    destroy() { stop(); current = null; enabled = false; synthesis?.removeEventListener?.('voiceschanged', voicesChanged); },
     attemptAutoplay(activation = globalThis.navigator?.userActivation) {
       if (!activation?.isActive && !activation?.hasBeenActive) return false;
       enabled = true; return play();

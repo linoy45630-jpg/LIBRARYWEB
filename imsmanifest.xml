@@ -63,6 +63,16 @@
       <file href="assets/derived/components/speech-rect-top.png"/>
       <file href="assets/derived/components/tuli-confused.png"/>
       <file href="assets/derived/components/tuli-excited.png"/>
+      <file href="css/speech-bubble.css"/>
+      <file href="css/secret-1-books.css"/>
+      <file href="css/secret-1-shelf.css"/>
+      <file href="css/scene-dialogue.css"/>
+      <file href="css/secret-1-reading.css"/>
+      <file href="js/dialogue-layout.js"/>
+      <file href="js/dialogue-pagination.js"/>
+      <file href="js/secret-1-reading.js"/>
+      <file href="js/secret-1-shelf.js"/>
+      <file href="assets/derived/components/speech-rect-intact.png"/>
     </resource>
   </resources>
 </manifest>

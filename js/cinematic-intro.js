@@ -9,27 +9,27 @@ export const introScenes = [
   { speaker: 'owl', displayText: openingLink, expression: 'encouraging', background: 'main', scene: 3 }
 ].map(normalizeDialogue);
 
-// No timed dialogue advancement. Speech completion or the learner advances scenes.
-export function createIntroSequence({ onScene, onFinish = () => {}, onCancel = () => {}, onPause = () => {}, onResume = () => {} }) {
-  let index = 0, generation = 0, running = false, paused = false, finished = false, pendingEnd = false;
+// Only an explicit learner action advances scenes; speech completion never does.
+export function createIntroSequence({ onScene, onFinish = () => {}, onCancel = () => {}, onPause = () => {}, onResume = () => {}, isActive = () => true }) {
+  let index = 0, generation = 0, running = false, paused = false, finished = false;
   function show() {
+    if (!isActive()) return;
     const ticket = ++generation;
     onScene({ ...introScenes[index], onComplete: () => complete(ticket) }, index);
   }
   function next() {
-    if (!running || paused) return;
-    pendingEnd = false;
+    if (!running || paused || !isActive()) return;
     if (index < introScenes.length - 1) { index++; show(); }
     else { generation++; running = false; finished = true; onFinish(); }
   }
-  function complete(ticket) { if (ticket !== generation || !running) return; if (paused) pendingEnd = true; else next(); }
+  function complete(ticket) { if (ticket !== generation || !running || !isActive()) return; }
   return {
     get index() { return index; }, get paused() { return paused; }, get finished() { return finished; },
-    start() { onCancel(); index = 0; running = true; paused = false; finished = false; pendingEnd = false; show(); },
+    start() { if (!isActive()) return; onCancel(); index = 0; running = true; paused = false; finished = false; show(); },
     next,
     pause() { if (!running || paused) return; paused = true; onPause(); },
-    resume() { if (!running || !paused) return; paused = false; onResume(); if (pendingEnd) next(); },
-    skip() { generation++; running = false; paused = false; pendingEnd = false; finished = true; onCancel(); onFinish(); },
-    cancel() { generation++; running = false; paused = false; pendingEnd = false; onCancel(); }
+    resume() { if (!running || !paused || !isActive()) return; paused = false; onResume(); },
+    skip() { if (!isActive()) return; generation++; running = false; paused = false; finished = true; onCancel(); onFinish(); },
+    cancel() { generation++; running = false; paused = false; onCancel(); }
   };
 }

@@ -1,0 +1,17 @@
+/* Whole approved bubble, with no slice joins or opaque content panel.
+   Everything outside these bubble selectors keeps its pre-update styles. */
+.speech-bubble { position: relative; aspect-ratio: 754 / 466; }
+.speech-bubble::before, .speech-bubble::after { content: none; display: none; }
+.speech-bubble-art { display: block; width: 100%; height: auto; aspect-ratio: 754 / 466; object-fit: contain; }
+.speech-bubble .speech-bubble-inner {
+  position: absolute;
+  inset: 10% 9% 23% 8%;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  /* Dialogue pages are measured to fit this safe area; never scroll or hide text. */
+  overflow: visible;
+  text-align: right;
+}
