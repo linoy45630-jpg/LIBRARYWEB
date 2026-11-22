@@ -439,3 +439,130 @@ button.author-surname { border: 0; background: none; padding: 3px 6px; min-heigh
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .environment-layer img, .integrated-dialogue .guide-character { transform: none !important; }
 }
+
+/* ==========================================================================
+   15 · Composition layer — one "game board" per stage
+   Every learning stage (secrets 1–3, assessment, completion) is now a single
+   framed board with the same anatomy:
+     [ heading + narration ]  →  [ task instruction ]  →  [ main activity ]
+     →  [ feedback ]  →  [ action bar pinned to the bottom of the board ]
+   The opening stays a cinematic full-bleed scene. Only CSS changes; DOM,
+   IDs and JavaScript hooks are untouched. This layer intentionally comes last
+   so it replaces the earlier floating-card treatment.
+   ========================================================================== */
+:root { --board-pad: clamp(16px, 3vw, 40px); --header-h: 66px; }
+.library-page { padding: clamp(10px, 2vw, 22px) clamp(8px, 2.5vw, 32px) clamp(18px, 3vw, 34px); }
+
+/* The board: parchment sheet, gold rule, teal ring — wood/teal/gold kept. */
+.library-page > :is(.lesson, .assessment, .completion) {
+  position: relative; display: flex; flex-direction: column; gap: 16px;
+  width: min(1180px, 100%); margin: 0 auto; padding: 22px var(--board-pad) 0;
+  min-height: calc(100vh - var(--header-h) - 52px); min-height: calc(100svh - var(--header-h) - 52px);
+  background: radial-gradient(ellipse at 85% 0%, #fffbee 0%, transparent 60%), linear-gradient(#fff3d6f7, #f7e6bff7);
+  border: 2px solid var(--gold); border-radius: 18px;
+  box-shadow: 0 0 0 5px #0b333699, 0 22px 56px #120a0580, inset 0 0 0 5px #fff7e0, inset 0 0 0 6px #d2b06a;
+}
+.library-page > :is(.assessment, .completion) { padding-bottom: 28px; }
+
+/* 1 · Heading zone (fixed height so the stage never jumps) */
+.library-page > :is(.lesson, .assessment) > .section-heading { position: relative; display: flex; flex-direction: column; justify-content: center; width: 100%; min-height: 84px; margin: 0; padding: 0 0 14px; background: none; border: 0; border-bottom: 2px solid var(--line); border-radius: 0; }
+.library-page > :is(.lesson, .assessment) > .section-heading::after { content: ''; position: absolute; inset-inline-start: 0; bottom: -2px; width: 96px; height: 4px; border-radius: 2px; background: var(--gold); }
+.library-page > :is(.lesson, .assessment) > .section-heading .eyebrow { margin: 0 0 2px; font-size: 15px; }
+.library-page > :is(.lesson, .assessment) > .section-heading h2 { margin: 0; font-size: clamp(28px, 3.2vw, 40px); }
+
+/* 2 · Narration: a quiet control strip in the heading zone (not a dialogue box) */
+.library-page > :is(.lesson, .assessment, .completion) > .integrated-dialogue { width: min(100%, 430px); margin: 0; align-self: flex-start; }
+.library-page > :is(.lesson, .assessment, .completion) > .integrated-dialogue.is-compact .guide-characters { flex-basis: 56px; width: 56px; }
+.library-page > :is(.lesson, .assessment, .completion) > .integrated-dialogue.is-compact .guide-character img { max-height: 64px; }
+.library-page > :is(.lesson, .assessment, .completion) > .integrated-dialogue.is-compact .speech-bubble-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px; padding: 0; border: 0; background: none; }
+.library-page > :is(.lesson, .assessment, .completion) > .integrated-dialogue.is-compact .speech-bubble-inner > p { margin: 0; }
+.library-page > :is(.lesson, .assessment, .completion) > .integrated-dialogue.is-compact .narration-status { flex: 1 1 100%; text-align: end; }
+.library-page > :is(.lesson, .assessment, .completion) > .integrated-dialogue.is-compact .narration-status:empty { display: none; }
+.library-page > :is(.lesson, .assessment, .completion) > .integrated-dialogue.is-compact .narration-activate { margin: 0; }
+@media (min-width: 992px) {
+  .library-page > :is(.lesson, .assessment) > .integrated-dialogue.is-compact { position: absolute; top: 20px; left: var(--board-pad); z-index: 2; width: max-content; max-width: min(540px, 46%); align-self: auto; }
+}
+
+/* 3 · Task instruction, story lines and feedback share one text language */
+.library-page > :is(.lesson, .assessment, .completion) :is(.stage-note, .card-prompt, .sample-note, .question-number, .pending-note) { background: none; padding: 0; }
+.library-page > :is(.lesson, .assessment, .completion) .stage-note { padding-inline-start: 12px; max-width: 720px; }
+.library-page > :is(.lesson, .assessment, .completion) > [data-copy] { max-width: none; padding: 0; background: none; }
+.library-page > .lesson > [data-copy] { margin: 0; font-size: 17px; color: var(--muted); }
+.library-page > :is(.lesson, .assessment, .completion) .guide-dialogue { width: auto; max-width: 900px; margin: 0 0 10px; padding: 8px 16px; background: #f5e1b866; border-radius: 8px; border-inline-start: 5px solid var(--gold); }
+.library-page > :is(.lesson, .assessment, .completion) .guide-dialogue p { font-size: 18px; }
+.library-page > :is(.lesson, .assessment) [data-dialogue] > .guide-dialogue, .library-page > .lesson #secret-3-tuli-introduction > .guide-dialogue { margin: 0; }
+.library-page :is(#genre-feedback, #author-feedback, #assessment-feedback) { width: auto; max-width: 100%; margin: 0; padding: 10px 16px; font-size: 17px; background: #fffaf0; border: 2px solid var(--line); border-inline-start: 6px solid var(--teal); border-radius: 8px; }
+.library-page .card-prompt + .card-prompt { font-weight: 700; color: var(--teal-deep); }
+.library-page #author-instruction { margin: 0 0 14px; padding: 8px 16px; background: #f5e1b866; border-radius: 8px; border-inline-start: 5px solid var(--gold); font-size: 20px; }
+.library-page .found-title { align-self: center; padding: 12px 24px; background: #fffaf0; border-radius: 10px; }
+.library-page > .lesson > .stage-note { align-self: flex-start; }
+
+/* 4 · Main activity gets the free space and sits at the board's centre of gravity */
+.library-page > .lesson .discovery-shelf { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: center; width: 100%; max-width: 1020px; margin-inline: auto; padding: 8px 0 0; }
+.library-page > .lesson .lesson-grid { flex: 1 1 auto; width: auto; max-width: none; margin-block: 0; row-gap: 20px; --bs-gutter-y: 0; }
+.library-page > .lesson .lesson-grid .book-card-wrapper { width: min(100%, 300px); }
+.library-page > .lesson .discovery-book { min-height: 230px; font-size: 19px; }
+.library-page > .lesson .discovery-books li:nth-child(even) .discovery-book { min-height: 252px; }
+.library-page > .lesson .genre-shelves { margin: 0; gap: 22px 18px; }
+#secret-2 .genre-shelf { display: flex; flex-direction: column; justify-content: flex-end; min-height: 150px; padding-top: 18px; }
+#secret-2 .shelf-sign { font-size: 20px; }
+#secret-2 .decorative-spines { height: 60px; }
+#secret-3 .author-shelf li { min-height: 170px; }
+#secret-3 .search-choice { min-height: 52px; font-size: 18px; }
+.library-page .author-shelf ul { margin-top: 18px; }
+
+/* 5 · Action bar: same place on every stage, primary = gold, disabled = dashed */
+.library-page > :is(.lesson, .assessment) > .section-bottom { max-width: none; margin: auto calc(-1 * var(--board-pad)) 0; padding: 14px var(--board-pad); background: linear-gradient(#0f4244, #0b3336); border-top: 3px solid var(--gold); border-radius: 0 0 16px 16px; }
+
+/* 6 · Assessment: one centred question, one action row */
+.library-page > .assessment > #assessment-progress { align-self: center; padding: 4px 20px; background: var(--teal-deep); color: #fff3d6; border-radius: 999px; font-size: 16px; }
+.library-page > .assessment > .question { flex: 1 1 auto; display: flex; flex-wrap: wrap; align-content: flex-start; justify-content: center; gap: 14px 12px; width: 100%; max-width: 920px; margin: 0 auto; padding: 0; }
+.library-page > .assessment > .question > :is(h3, .assessment-question-body, #assessment-feedback) { flex: 0 0 100%; margin: 0; }
+.library-page > .assessment > .question > h3 { width: auto; padding: 0; background: none; text-align: center; font-size: clamp(21px, 2.4vw, 28px); line-height: 1.5; }
+.library-page > .assessment > .question > .text-link { margin: 0; }
+.library-page > .assessment > .stage-note { align-self: center; margin: 0; }
+
+/* 7 · Completion: celebratory, centred */
+.library-page > .completion { flex-direction: row; flex-wrap: wrap; justify-content: center; align-content: center; gap: 18px 14px; padding-top: 34px; text-align: center; background: radial-gradient(ellipse at 50% 0%, #fff9dc 0%, transparent 65%), linear-gradient(#fff3d6f7, #f4dfa6f7); }
+.library-page > .completion::before { content: '★ ★ ★'; content: '★ ★ ★' / ''; flex: 0 0 100%; color: var(--gold); font-size: 36px; letter-spacing: 12px; line-height: 1; }
+.library-page > .completion > :is(h2, p, ol) { flex: 0 0 100%; margin: 0; }
+.library-page > .completion > h2 { font-size: clamp(32px, 4.4vw, 52px); }
+.library-page > .completion > p { font-size: 20px; }
+.library-page > .completion > .integrated-dialogue { flex: 0 0 auto; align-self: center; margin: 0 auto; }
+.library-page > .completion .completion-summary { list-style: none; margin: 8px 0; }
+.library-page > .completion .completion-summary li { min-width: 200px; font-weight: 700; }
+.library-page > .completion .completion-summary li::before { content: '★ '; content: '★ ' / ''; color: var(--gold); }
+
+/* 8 · Opening: cinematic title plate, centred scene, dark control strip */
+.library-page > .cinematic-opening { display: flex; flex-direction: column; align-items: center; padding: 0; min-height: calc(100vh - var(--header-h) - 44px); min-height: calc(100svh - var(--header-h) - 44px); }
+.library-page .cinematic-heading { width: fit-content; margin: 0 auto 12px; padding: 12px 32px; text-align: center; background: linear-gradient(#0f4244f2, #0b3336f2); border: 2px solid var(--gold); border-radius: 12px; box-shadow: 0 0 0 4px #0b333688, 0 10px 30px #0008; }
+.library-page .cinematic-heading .eyebrow { color: var(--gold-light); font-size: 15px; }
+.library-page .cinematic-heading h1 { margin: 0; color: #fff3d6; font-size: clamp(24px, 3.2vw, 40px); }
+.cinematic-opening #intro-storyboard { flex: 1 1 auto; width: 100%; display: flex; flex-direction: column; }
+.cinematic-opening #intro-storyboard > .cinematic-stage { flex: 1 1 auto; min-height: 300px; justify-content: center; align-items: flex-end; padding-bottom: 6px; }
+.cinematic-stage .integrated-dialogue { width: min(100%, 820px); }
+.cinematic-opening .intro-controls { margin: 12px auto 0; padding: 8px 18px; background: #0b3336e6; border: 1px solid var(--gold); border-radius: 999px; }
+.cinematic-opening > .asset-button { margin: 12px auto 0; }
+.library-environment[data-background="entrance"] .environment-layer img { filter: blur(1.5px) saturate(.85) contrast(.95) brightness(.9); }
+
+/* 9 · Responsive composition */
+@media (max-width: 991px) {
+  :root { --header-h: 118px; }
+  .library-page > :is(.lesson, .assessment, .completion) { min-height: 0; }
+  .library-page > :is(.lesson, .assessment) > .section-heading { min-height: 0; }
+  .library-page > .lesson .discovery-shelf { max-width: 640px; }
+  .library-page > .lesson .discovery-book, .library-page > .lesson .discovery-books li:nth-child(even) .discovery-book { min-height: 190px; }
+}
+@media (max-width: 575px) {
+  :root { --board-pad: 14px; }
+  .library-page { padding: 8px 8px 18px; }
+  .library-page > :is(.lesson, .assessment, .completion) { padding-top: 16px; gap: 12px; border-radius: 14px; box-shadow: 0 0 0 3px #0b333699, 0 14px 34px #120a0580, inset 0 0 0 4px #fff7e0, inset 0 0 0 5px #d2b06a; }
+  .library-page > :is(.lesson, .assessment) > .section-bottom { border-radius: 0 0 12px 12px; }
+  .library-page > .lesson .discovery-book { min-height: 170px; font-size: 17px; }
+  .library-page > .lesson .discovery-books li:nth-child(even) .discovery-book { min-height: 170px; }
+  #secret-2 .genre-shelf { min-height: 130px; }
+  #secret-2 .shelf-sign { font-size: 17px; }
+  .library-page > .completion::before { font-size: 28px; }
+  .library-page > .completion .completion-summary li { min-width: 0; width: 100%; }
+  .library-page .cinematic-heading { padding: 10px 16px; }
+}
