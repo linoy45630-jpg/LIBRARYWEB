@@ -24,7 +24,7 @@ export function createBookCard(book, { highlight = null, interactiveSurname = fa
     list.append(term, entry);
   });
   card.append(list);
-  const caption = document.createElement('figcaption'); caption.className = 'sample-note'; caption.textContent = 'כרטיס לדוגמה · פרטי ספר בדיוניים וזמניים';
+  const caption = document.createElement('figcaption'); caption.className = 'sample-note'; caption.textContent = 'כרטיס ספר לתרגול';
   figure.append(card, caption); return figure;
 }
 
