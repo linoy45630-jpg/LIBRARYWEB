@@ -153,8 +153,10 @@ export function initDialogueController({ video = false, initialStage = 'opening'
     const entranceName = document.getElementById('entrance-name'); if (entranceName) entranceName.hidden = true;
     if (id === 'opening') {
       if (video) return;
-      if (!saved.has(id)) intro.start();
-      else { const previous = saved.get(id); intro.skip(); environment.show('main'); presentDialogue(id, previous.lines.map(({ onComplete, ...line }) => line), { position: previous.position, segmentStart:previous.segmentStart, silent: true }); }
+      // Returning home always restores the entrance scene instead of retaining
+      // the learning-stage background or the last frame of the intro.
+      environment.show('entrance');
+      intro.start();
     } else {
       const previous = saved.get(id);
       presentDialogue(id, previous?.lines || initial[id], { position: previous?.position || 0, segmentStart:previous?.segmentStart||0 });

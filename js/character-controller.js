@@ -1,4 +1,6 @@
-const illustrations = { owl: 'assets/derived/components/owl-welcome.png', tuli: 'assets/derived/components/tuli-excited.png' };
+// The owl is the single visual guide. Dialogue speaker metadata remains intact
+// for narration and approved copy, but it no longer creates a second mascot.
+const illustrations = { owl: 'assets/derived/components/owl-welcome.png' };
 export function createCharacters(documentRef = document) {
   const group = documentRef.createElement('div'); group.className = 'guide-characters'; group.setAttribute('aria-hidden', 'true');
   const figures = {};
@@ -8,16 +10,16 @@ export function createCharacters(documentRef = document) {
     figure.append(image); group.append(figure); figures[id] = figure;
   }
   return { element: group,
-    place(character, target) { if (figures[character] && target) target.append(figures[character]); },
+    place(character, target) { if (target) target.append(figures[character] || figures.owl); },
     restore() { for (const figure of Object.values(figures)) group.append(figure); },
     set(character, state = 'idle', expression = 'idle') {
     for (const [id, figure] of Object.entries(figures)) {
-      figure.dataset.state = id === character ? state : 'listening'; figure.classList.toggle('is-active', id === character);
-      figure.dataset.expression = id === character ? expression : 'idle';
-      const source = id === 'tuli' && expression === 'confused' ? 'assets/derived/components/tuli-confused.png' : illustrations[id];
+      figure.dataset.state = state; figure.classList.add('is-active');
+      figure.dataset.expression = expression;
+      const source = illustrations[id];
       if ((figure.children[0].getAttribute?.('src') || figure.children[0].src) !== source) figure.children[0].src = source;
-      figure.children[0].width = id === 'owl' ? 490 : expression === 'confused' ? 390 : 432;
-      figure.dataset.artwork = id === 'tuli' && expression === 'confused' ? 'confused' : 'default';
+      figure.children[0].width = 490;
+      figure.dataset.artwork = 'default';
     }
   } };
 }

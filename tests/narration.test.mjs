@@ -27,7 +27,7 @@ export function runNarrationTests() {
   test('Speech errors return recoverable state', () => { speech.replay(); utterances.at(-1).onerror(); assert.equal(speech.state,'error'); speech.replay(); utterances.at(-1).onstart(); assert.equal(speech.state,'speaking'); });
   test('Missing Hebrew voice fails gracefully without unrelated voice', () => { available=[{name:'English',lang:'en-US'}]; const count=utterances.length; speech.setLine(owl); assert.equal(speech.state,'unavailable'); assert.equal(utterances.length,count); });
   test('Missing speech API does not throw', () => { const missing=createSpeechController({synthesis:null,Utterance:null}); missing.setLine(owl); assert.equal(missing.enable(),false); assert.equal(missing.state,'unavailable'); });
-  test('Characters use independent original-derived image elements', () => { const document=createTestDocument(); const characters=createCharacters(document); assert.equal(characters.element.querySelectorAll('img').length,2); characters.set('tuli','speaking'); assert.equal(characters.element.children[1].dataset.state,'speaking'); assert.equal(characters.element.children[0].dataset.state,'listening'); assert.ok(characters.element.children[0].children[0].src.endsWith('owl-welcome.png')); });
+  test('The owl remains the single visual guide for every dialogue speaker', () => { const document=createTestDocument(); const characters=createCharacters(document); assert.equal(characters.element.querySelectorAll('img').length,1); characters.set('tuli','speaking'); assert.equal(characters.element.children[0].dataset.state,'speaking'); assert.equal(characters.element.children[0].className.includes('is-active'),true); assert.ok(characters.element.children[0].children[0].src.endsWith('owl-welcome.png')); });
   test('Dialogue events preserve speaker and exact text without learning mutation', () => { let received; const remove=subscribeDialogue(event=>received=event); presentDialogue('secret-2',[owl,tuli]); assert.equal(received.lines[1].text,tuli.text); assert.equal(received.lines[1].character,'tuli'); remove(); });
   test('Silent review does not automatically replay saved narration', () => { available=[{name:'Hebrew',lang:'he-IL'}]; const count=utterances.length; speech.setLine(owl,{auto:false}); assert.equal(utterances.length,count); });
   test('Integrated controls match characters and navigation cancels stale speech', () => {
@@ -37,7 +37,7 @@ export function runNarrationTests() {
     for (const id of ['opening','secret-1','secret-2','secret-3','assessment','completion','component-dialog','intro-replay']) { const node=document.createElement('section'); node.id=id; document.append(node); }
     globalThis.document=document; globalThis.window={addEventListener:(name,fn)=>(handlers[name]??=[]).push(fn)}; globalThis.speechSynthesis=synth; globalThis.SpeechSynthesisUtterance=Utterance;
     try {
-      const {panel,speech:integrated}=initDialogueController();
+      const {panel,speech:integrated,environment}=initDialogueController();
       assert.equal(panel.querySelector('strong').textContent,'הינשופה');
       assert.equal(panel.querySelector('p').textContent,approved.welcome);
       assert.equal(panel.className.includes('is-compact'),false);
@@ -50,6 +50,7 @@ export function runNarrationTests() {
       assert.equal(panel.querySelector('p').textContent,paginateDialogue(approved.secret2Introduction)[0].displayText);
       assert.equal(panel.className.includes('is-compact'),false);
       assert.equal(panel.querySelector('p').hidden,false);
+      handlers['library-stage-change'][0]({detail:'opening'}); assert.equal(panel.querySelectorAll('.guide-character').length,1); assert.equal(panel.parentNode.id,'opening'); assert.equal(environment.current,'entrance');
       controls[3].click(); handlers['library-stage-change'][0]({detail:'completion'}); assert.equal(integrated.muted,true); assert.equal(integrated.state,'idle');
       controls[4].click(); assert.equal(panel.querySelector('strong').textContent,'תולי'); assert.equal(panel.querySelector('p').textContent,approved.completionBody); integrated.stop();
     } finally { globalThis.document=originalDocument; globalThis.window=originalWindow; globalThis.speechSynthesis=originalSynth; globalThis.SpeechSynthesisUtterance=originalUtterance; }

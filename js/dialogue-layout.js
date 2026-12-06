@@ -12,7 +12,7 @@ export function initDialogueLayout({panel,body,audioTray,copy,inner,name,onResiz
   let frame=null, disposed=false;
   function refresh() {
     if(!panel.offsetWidth)return;
-    const cinematic=panel.className.split(/\s+/).includes('is-cinematic'), speaker=panel.dataset.speaker||'owl';
+    const cinematic=panel.className.split(/\s+/).includes('is-cinematic'), requestedSpeaker=panel.dataset.speaker||'owl';
     const width=panel.clientWidth, figures=[...panel.querySelectorAll('.guide-character')];
     const sizes=figures.map(figure=>{
       const image=figure.querySelector('img'), meta=characterAnchors[figure.dataset.artwork==='confused'?'confused':figure.dataset.character];
@@ -20,6 +20,7 @@ export function initDialogueLayout({panel,body,audioTray,copy,inner,name,onResiz
       return {figure,meta,height,width:artWidth};
     });
     const owl=sizes.find(item=>item.figure.dataset.character==='owl'), tuli=sizes.find(item=>item.figure.dataset.character==='tuli');
+    const speaker=sizes.some(item=>item.figure.dataset.character===requestedSpeaker)?requestedSpeaker:'owl';
     const active=sizes.find(item=>item.figure.dataset.character===speaker)||owl;
     if(!active)return;
     const narrow=width<360, gap=12;

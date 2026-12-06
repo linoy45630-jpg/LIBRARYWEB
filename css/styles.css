@@ -374,6 +374,7 @@ button.author-surname { border: 0; background: none; padding: 3px 6px; min-heigh
   .integrated-dialogue.is-compact .guide-characters { flex-basis: 64px; grid-row: auto; width: 64px; margin: 0; }
   .integrated-dialogue.is-compact .guide-character img { max-height: 82px; }
 }
+
 @media (max-width: 575px) {
   html { scroll-padding-top: 12px; }
   body { font-size: 17px; }
@@ -571,8 +572,8 @@ button.author-surname { border: 0; background: none; padding: 3px 6px; min-heigh
    16 · Home screen ("opening") — the entrance to the magic library
    Scope: only #opening and the full-viewport background while #opening is
    visible. Learning stages keep the soft background and board layout above.
-   Composition: title plate (top) · owl right + Tuli left flanking the scene
-   · audio plaque hanging above the owl · start button bottom-centre.
+   Composition: unframed title (top) · one owl guide · speech and audio
+   controls near the owl · start button bottom-centre.
    ========================================================================== */
 :root { --header-h: 60px; }
 .brand-logo { width: 40px; height: 40px; }
@@ -594,7 +595,7 @@ body:has(#opening:not([hidden])) .library-environment::after { background: radia
 .cinematic-opening #intro-storyboard > .cinematic-stage { position: relative; display: block; min-height: 280px; padding: 0; overflow: visible; }
 .cinematic-opening .cinematic-stage #entrance-name { display: none; }
 
-/* Characters flank the scene: owl on the right, Tuli on the left */
+/* The owl is the single visual guide. */
 .cinematic-opening .cinematic-stage .integrated-dialogue { position: absolute; inset: 0; display: block; width: auto; max-width: none; margin: 0; pointer-events: none; }
 .cinematic-opening .cinematic-stage .guide-characters { position: absolute; inset: 0; display: block; width: auto; max-width: none; margin: 0; padding: 0; }
 .cinematic-opening .cinematic-stage .guide-character { position: absolute; bottom: 0; display: block; opacity: 1; }
@@ -604,7 +605,7 @@ body:has(#opening:not([hidden])) .library-environment::after { background: radia
 .cinematic-opening .cinematic-stage .guide-character img { display: block; width: auto; height: 100%; max-width: none; max-height: none; }
 .cinematic-opening .cinematic-stage .guide-character::after { content: ''; position: absolute; left: 8%; right: 8%; bottom: -6px; height: 14px; border-radius: 50%; background: radial-gradient(#0007, #0000 70%); z-index: -1; }
 
-/* Audio plaque: a small parchment sign hanging above the owl, not a speech bubble */
+/* Dialogue and audio area next to the owl. */
 .cinematic-opening .cinematic-stage .speech-bubble { position: absolute; right: var(--edge); bottom: calc(var(--owl-h) + 58px); width: max-content; max-width: min(360px, calc(100% - 12px)); margin: 0; padding: 8px 10px; pointer-events: auto; background: linear-gradient(#fff6dff5, #f1d9a2f5); border: 2px solid var(--gold); border-radius: 14px; box-shadow: 0 0 0 3px #0b3336aa, 0 8px 22px #0008; }
 .cinematic-opening .cinematic-stage .speech-bubble::before, .cinematic-opening .cinematic-stage .speech-bubble::after { display: none; }
 .cinematic-opening .cinematic-stage .speech-bubble-inner { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 0; background: none; }
@@ -654,7 +655,7 @@ body:has(#opening:not([hidden])) .library-environment::after { background: radia
 .cinematic-opening:has(#intro-continue:not([hidden])) > #intro-skip { display: none; }
 @keyframes cta-glow { 0%, 100% { filter: drop-shadow(0 0 6px #ffd36a55); } 50% { filter: drop-shadow(0 0 18px #ffd36ae0); } }
 
-/* Secondary intro controls: two small pills under Tuli */
+/* Secondary intro controls. */
 .cinematic-opening > .intro-controls { grid-column: 3; grid-row: 3; justify-self: end; align-self: center; display: flex; flex-direction: column; align-items: stretch; gap: 6px; width: auto; margin: 0; padding: 0; background: none; border: 0; border-radius: 0; }
 .cinematic-opening > .intro-controls .text-link { min-height: 44px; padding: 6px 16px; font-size: 15px; box-shadow: 0 4px 12px #0006; }
 
@@ -666,3 +667,83 @@ body:has(#opening:not([hidden])) .library-environment::after { background: radia
   .cinematic-opening > .cinematic-heading { padding: 6px 16px; }
   .cinematic-opening > .cinematic-heading h1 { font-size: 22px; }
 }
+
+/* ==========================================================================
+   17 · Visual consistency refinements
+   One typeface, one action-button language, one owl guide, and an unframed
+   home title/speech bubble. Learning-object buttons keep their own semantics.
+   ========================================================================== */
+:root {
+  --font-ui: 'Segoe UI', 'Arial Hebrew', Arial, sans-serif;
+  --action-bg: linear-gradient(#17595a, #0b3336);
+  --action-bg-hover: linear-gradient(#22787a, #124b4b);
+  --action-color: #fff3d6;
+}
+
+body, button, input, select, textarea, dialog { font-family: var(--font-ui); }
+
+:is(.asset-button, .text-link, .narration-activate, .dialogue-next, .search-choice, .sequence-actions button, .close-dialog-action, .voice-preview button) {
+  min-height: 44px;
+  border: 2px solid var(--gold);
+  border-radius: 999px;
+  background: var(--action-bg);
+  color: var(--action-color);
+  font-family: var(--font-ui);
+  font-weight: 700;
+  line-height: 1.35;
+  box-shadow: inset 0 1px 0 #ffffff30, 0 4px 10px #1b100633;
+  transition: background 140ms ease, color 140ms ease, transform 140ms ease, opacity 140ms ease;
+}
+:is(.asset-button, .text-link, .narration-activate, .dialogue-next, .search-choice, .sequence-actions button, .close-dialog-action, .voice-preview button):hover:not(:disabled) {
+  background: var(--action-bg-hover);
+  color: #fff;
+  transform: translateY(-1px);
+}
+:is(.asset-button, .text-link, .narration-activate, .dialogue-next, .search-choice, .sequence-actions button, .close-dialog-action, .voice-preview button):disabled {
+  background: #5d6b68;
+  border-style: dashed;
+  color: #f4ead4;
+  opacity: .72;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+.asset-button { background-image: none; }
+.section-bottom .text-link {
+  background: linear-gradient(#f6d77c, #d9a93f);
+  border-color: #fff0bc;
+  color: #2b1d0f;
+}
+.section-bottom .text-link:hover:not(:disabled) { background: linear-gradient(#ffe49a, #e6b84d); color: #2b1d0f; }
+
+/* Keep the approved speech-bubble artwork, without an enclosing rectangle. */
+.cinematic-opening .cinematic-stage .speech-bubble {
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.cinematic-opening .cinematic-stage .speech-bubble-inner > :is(strong, p:not([class])) {
+  position: static;
+  width: auto;
+  height: auto;
+  margin: 0;
+  overflow: visible;
+  clip-path: none;
+  white-space: normal;
+  align-self: stretch;
+  text-align: start;
+}
+.cinematic-opening .cinematic-stage .speech-bubble-inner > strong { color: var(--teal-deep); font-size: 15px; }
+.cinematic-opening .cinematic-stage .speech-bubble-inner > p:not([class]) { color: var(--ink); font-size: 18px; line-height: 1.5; }
+
+/* The site name is readable directly on the scene, without a title plate. */
+.library-page .cinematic-heading,
+.cinematic-opening > .cinematic-heading {
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.library-page .cinematic-heading :is(.eyebrow, h1) { text-shadow: 0 2px 5px #000, 0 0 16px #0b3336; }
