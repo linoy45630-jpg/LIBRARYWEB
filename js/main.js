@@ -31,10 +31,10 @@ if (introMedia.video) {
   if (introMedia.captions) track.src = introMedia.captions; else track.remove();
   document.querySelector('#intro-media').append(fragment);
   document.querySelector('#intro-storyboard').hidden = true;
-  document.querySelector('#intro-continue').hidden = false;
+  document.querySelector('#intro-skip').hidden = false;
   document.querySelector('#intro-pause').hidden = true;
 }
-document.querySelector('#intro-replay').addEventListener('click', () => {
+document.querySelector('#intro-replay')?.addEventListener('click', () => {
   const video = document.querySelector('#intro-media video');
   if (video) { video.currentTime = 0; video.play().catch(() => video.focus()); }
 
@@ -52,5 +52,8 @@ assessment = initAssessment({ onComplete: () => {
   flow.visit('completion');
 } });
 
-const dialogue = initDialogueController({ video: !!introMedia.video });
+const dialogue = initDialogueController({ video: !!introMedia.video, onOpeningComplete: () => {
+  flow.complete('opening');
+  flow.visit('secret-1');
+} });
 if (voicePreviewEnabled()) initVoicePreview(dialogue.speech);

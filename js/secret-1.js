@@ -13,6 +13,8 @@ export function initSecret1({ onComplete = () => {} } = {}) {
   const summary = document.querySelector('#secret-1-summary');
   const next = document.querySelector('#secret-1-next');
   const status = document.querySelector('#books-status');
+  const result = document.querySelector('#secret-1-result');
+  const resultCard = document.querySelector('#secret-1-result-card');
   const presentation = initSceneBookPresentation({ dialog, cardSlot });
   let completedCount = 0;
   let activeIndex = null;
@@ -63,9 +65,15 @@ export function initSecret1({ onComplete = () => {} } = {}) {
         presentDialogue('secret-1', [approved.secret1ClosingOwl, { character: 'tuli', text: approved.secret1ClosingTuli, expression: 'excited' }]);
         onComplete();
       }
+      if (result?.hidden) {
+        resultCard?.append(createBookCard(sampleBook));
+        result.hidden = false;
+      }
       status.textContent = 'כל ארבעת הספרים הושלמו. ניתן לעיין בהם שוב ולעבור לסוד השני.';
     } else if (completedCount > 0) {
-      status.textContent = `הושלמו ${completedCount} מתוך 4 ספרים. ספר ${completedCount + 1} זמין כעת.`;
+      status.textContent = `הושלמו ${completedCount} מתוך 4 ספרים. עכשיו פתחו את ספר ${completedCount + 1}: ${approved.books[completedCount].title}.`;
+    } else {
+      status.textContent = `ספר 1 זמין: ${approved.books[0].title}. פתחו אותו כדי להתחיל לגלות איך מחפשים ספר.`;
     }
   }
 

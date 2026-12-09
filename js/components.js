@@ -28,7 +28,7 @@ export function createBookCard(book, { highlight = null, interactiveSurname = fa
   figure.append(card, caption); return figure;
 }
 
-export function createDialogue(text, speaker = 'הינשופה') {
+export function createDialogue(text, speaker = 'הינשופון') {
   const block = document.createElement('div'); block.className = 'guide-dialogue';
   const label = document.createElement('strong'); label.textContent = speaker;
   const copy = document.createElement('p'); copy.textContent = text;

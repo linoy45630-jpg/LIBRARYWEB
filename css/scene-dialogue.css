@@ -66,6 +66,11 @@
 }
 @media (prefers-reduced-motion: reduce) { .guide-character { animation: none !important; transform: none !important; } }
 
+/* The opening contains only the owl. Keep DOM, reading and visual direction RTL. */
+#opening #cinematic-stage .integrated-dialogue.is-cinematic { direction: rtl; display: block; }
+#opening #cinematic-stage .integrated-dialogue.is-cinematic .guide-characters { position: absolute; inset: 0; display: block; width: 100% !important; max-width: none; }
+#opening #cinematic-stage .is-cinematic [data-character="owl"] { right: var(--edge) !important; left: auto !important; }
+
 /* Shared source-coordinate mouth and tail anchoring; geometry is resolved by dialogue-layout.js. */
 #opening { --guide-visible-height: clamp(211px, 26.4svh, 284px); }
 .library-scene {

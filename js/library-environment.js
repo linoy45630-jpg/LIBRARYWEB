@@ -1,4 +1,4 @@
-// Every image remains an original asset. Replace paths here without editing scenes.
+// Original illustrated scenes are kept and cross-faded between learning stages.
 export const libraryBackgrounds = Object.freeze({
   entrance: { path: 'assets/כניסה קסומה לספריית בין השורות.png', width: 1672, height: 941, position: 'center 18%' },
   panorama: { path: 'assets/ספרייה קסומה באור זהוב.png', width: 1672, height: 941, position: 'center center' },

@@ -20,30 +20,29 @@
   <script type="module" src="js/main.js"></script>
 </head>
 <body>
-  <div id="library-environment" class="library-environment" data-background="entrance" aria-hidden="true"><div class="environment-layer is-visible"><img alt="" width="1672" height="941" fetchpriority="high"></div><div class="environment-layer"><img alt="" width="1672" height="941"></div></div>
+  <div id="library-environment" class="library-environment" data-background="entrance" aria-hidden="true"><div class="environment-layer is-visible"><img src="assets/כניסה קסומה לספריית בין השורות.png" alt="" width="1672" height="941" fetchpriority="high"></div><div class="environment-layer"><img alt="" width="1672" height="941"></div></div>
   <a class="skip-link" href="#main">דילוג לתוכן הראשי</a>
   <header class="site-header">
     <div class="header-inner">
       <a class="brand" href="#opening" aria-label="בין השורות — לפתיחה"><img class="brand-logo" src="assets/derived/components/owl-welcome.png" alt=""><span class="brand-copy"><strong>בין השורות</strong><span>הספרייה העירונית לילדים</span></span></a>
       <p class="learner-context"><span>שלום, <strong id="learner-name">לומדת או לומד יקרים</strong></span><span id="lms-status" role="status" aria-live="polite">בודקים חיבור למערכת הלמידה.</span></p>
       <nav aria-label="התקדמות ביחידת הלמידה">
-        <ul class="nav-links"><li><a href="#opening">פתיחה <span class="progress-state">כאן עכשיו</span></a></li><li><a href="#secret-1" aria-disabled="true">סוד 1 <span class="progress-state">נעול</span></a></li><li><a href="#secret-2" aria-disabled="true">סוד 2 <span class="progress-state">נעול</span></a></li><li><a href="#secret-3" aria-disabled="true">סוד 3 <span class="progress-state">נעול</span></a></li><li><a href="#assessment" aria-disabled="true">בוחן <span class="progress-state">נעול</span></a></li></ul>
+        <ul class="nav-links"><li><a href="#opening">פתיחה <span class="progress-state">כאן עכשיו</span></a></li><li><a href="#secret-1" aria-disabled="true">כרטיס הספר <span class="progress-state">נעול</span></a></li><li><a href="#secret-2" aria-disabled="true">שלט המדף <span class="progress-state">נעול</span></a></li><li><a href="#secret-3" aria-disabled="true">שם המשפחה <span class="progress-state">נעול</span></a></li><li><a href="#assessment" aria-disabled="true">משימת סיום <span class="progress-state">נעול</span></a></li></ul>
       </nav>
     </div>
   </header>
   <main id="main" class="library-page">
     <noscript><p class="paper-panel">להצגת תוכן היחידה נדרשת הפעלת JavaScript בדפדפן.</p></noscript>
     <section id="opening" class="cinematic-opening library-scene" aria-labelledby="page-title">
-      <header class="cinematic-heading"><p class="eyebrow">בין השורות · הספרייה הקסומה</p><h1 id="page-title">בין השורות – מוצאים ספר בספרייה</h1></header>
+      <header class="cinematic-heading opening-copy"><p class="eyebrow">בין השורות · הספרייה הקסומה</p><h1 id="page-title">מוצאים ספר בספרייה</h1><p class="opening-mission">יש לנו ספר למצוא. בואו נגלה איפה הוא מחכה על המדף.</p><button type="button" id="intro-start" class="asset-button intro-cta">בואו נמצא ספר</button><p id="opening-dialogue-text" class="opening-dialogue-text" role="status" aria-live="polite"></p></header>
       <div id="intro-media"></div>
-      <div id="intro-storyboard"><div id="cinematic-stage" class="cinematic-stage" data-scene="1" data-playback="playing" aria-label="פתיחה מונפשת לספרייה"><p id="entrance-name" class="entrance-name">בין השורות</p></div></div>
-      <div class="intro-controls"><button type="button" class="text-link" id="intro-pause">השהיית הפתיחה</button><button type="button" class="text-link" id="intro-replay">צפייה חוזרת בפתיחה</button><a href="#secret-1" id="intro-skip" data-start-learning class="text-link">דילוג לפתיחת הסוד הראשון</a></div>
-      <a id="intro-continue" class="asset-button wide-button" href="#secret-1" data-start-learning hidden>בואו נגלה את הסוד הראשון</a>
+      <div id="intro-storyboard" hidden><div id="cinematic-stage" class="cinematic-stage" data-scene="1" data-playback="idle" aria-label="הינשופון המלווה"></div></div>
+      <div id="opening-audio" class="opening-audio" aria-label="בקרות הקריינות" hidden><button type="button" class="text-link" id="intro-pause" hidden>השהיה</button><a href="#secret-1" id="intro-skip" data-start-learning class="text-link">דילוג לשלב הראשון</a></div>
       <template id="intro-video-template"><figure><video controls preload="metadata" playsinline aria-label="סרטון הפתיחה"><track kind="captions" srclang="he" label="עברית"></video><figcaption>תמליל סרטון הפתיחה</figcaption></figure></template>
     </section>
     <section id="storyboard" class="intro-transcript" hidden aria-labelledby="story-title"><h2 id="story-title">תמליל הפתיחה</h2><div id="opening-scenes"></div></section>
     <section hidden id="secret-1" class="lesson library-scene" data-book-state="closed" aria-labelledby="secret-1-title">
-      <div class="section-heading"><p class="eyebrow">הסוד הראשון</p><h2 id="secret-1-title">לכל ספר יש מקום מיוחד</h2></div>
+      <div class="section-heading"><p class="eyebrow">הסוד הראשון</p><h2 id="secret-1-title">כרטיס הספר</h2></div>
       <div class="secret-1-content row g-3 align-items-center">
         <div id="secret-1-guide-zone" class="col-12 col-lg-12"><div id="secret-1-guide"></div><div id="secret-1-guide-audio" class="secret-1-audio" aria-label="קריינות ההנחיה"></div></div>
         <div id="secret-1-reading" class="col-12 col-lg-8" role="region" aria-labelledby="secret-1-book-title" hidden>
@@ -56,17 +55,18 @@
               </div>
               <div id="secret-1-spread-cover" class="secret-1-spread-cover" aria-hidden="true"><span id="secret-1-spread-cover-title"></span></div>
             </article>
-            <div class="secret-1-narrator"><div id="secret-1-tuli"></div><span>הינשופה</span><div id="secret-1-book-audio" class="secret-1-audio" aria-label="קריינות הינשופה"></div></div>
+            <div class="secret-1-narrator"><div id="secret-1-tuli"></div><span>הינשופון</span><div id="secret-1-book-audio" class="secret-1-audio" aria-label="קריינות הינשופון"></div></div>
           </div>
         </div>
       </div>
       <div class="discovery-shelf" aria-describedby="books-status"><ol id="discovery-books" class="discovery-books"></ol><div class="wood-shelf" aria-hidden="true"></div></div>
       <p class="stage-note" id="books-status" role="status" aria-live="polite" aria-atomic="true">ספר 1 זמין. ספרים 2–4 נעולים.</p>
       <div id="secret-1-summary" hidden></div>
+      <div id="secret-1-result" class="lesson-result" hidden><p class="result-label">זה הכרטיס שימשיך איתנו לחיפוש</p><div id="secret-1-result-card"></div></div>
       <div class="section-bottom"><span>ארבעה ספרים · סוד אחד</span><button id="secret-1-next" type="button" class="text-link" aria-controls="secret-2" disabled>לסוד השני <span aria-hidden="true">←</span></button></div>
     </section>
     <section hidden id="secret-2" class="lesson library-scene" aria-labelledby="secret-2-title">
-      <div class="section-heading"><p class="eyebrow">הסוד השני</p><h2 id="secret-2-title">מזהים את סוג הספר</h2></div>
+      <div class="section-heading"><p class="eyebrow">הסוד השני</p><h2 id="secret-2-title">שלט המדף</h2></div>
       <div data-dialogue="secret2Introduction"></div>
       <div data-dialogue="secret2Explanation"></div>
       <div class="row g-4 align-items-center lesson-grid"><div class="col-lg-5"><div data-book-card></div></div><div class="col-lg-7"><p class="card-prompt" data-copy="secret2Prompt"></p><p class="card-prompt" data-copy="secret2Action"></p><div id="genre-shelves" class="genre-shelves" role="group" aria-label="בחירת מדף לפי סוג הספר בכרטיס"></div><div id="genre-feedback" class="guide-dialogue genre-feedback" hidden><p id="genre-feedback-text"></p><button type="button" id="close-genre-feedback" class="text-link">סגירה</button></div><p id="genre-announcement" class="visually-hidden" role="status" aria-live="polite" aria-atomic="true"></p></div></div>
@@ -74,7 +74,7 @@
       <div class="section-bottom"><span>כרטיס הספר והמדפים</span><button type="button" id="secret-2-next" class="text-link" aria-controls="secret-3" disabled>לסוד השלישי – בעקבות שם המחבר <span aria-hidden="true">←</span></button></div>
     </section>
     <section hidden id="secret-3" class="lesson library-scene" aria-labelledby="secret-3-title">
-      <div class="section-heading"><p class="eyebrow">הסוד השלישי</p><h2 id="secret-3-title">בעקבות שם המחבר</h2></div>
+      <div class="section-heading"><p class="eyebrow">הסוד השלישי</p><h2 id="secret-3-title">שם המשפחה</h2></div>
       <div id="secret-3-tuli-introduction"></div>
       <div data-dialogue="secret3Explanation"></div><p data-copy="secret3LetterIntroduction"></p>
       <div class="row g-4 align-items-start lesson-grid"><div class="col-lg-5"><div id="secret-3-card"></div></div><div class="col-lg-7">
@@ -88,7 +88,7 @@
       <div class="section-bottom"><span>ממשיכים בעקבות שם המשפחה</span><button type="button" id="secret-3-next" class="text-link" aria-controls="assessment" disabled>לבוחן המסכם – בודקים מה למדנו! <span aria-hidden="true">←</span></button></div>
     </section>
     <section hidden id="assessment" class="assessment library-scene" aria-labelledby="assessment-title">
-      <div class="section-heading"><p class="eyebrow">הבוחן המסכם</p><h2 id="assessment-title">בודקים מה למדנו!</h2></div>
+      <div class="section-heading"><p class="eyebrow">משימת הסיום</p><h2 id="assessment-title">עכשיו תורכם למצוא ספר</h2></div>
       <div data-dialogue="assessmentIntroduction"></div>
       <p id="assessment-progress" class="question-number">שאלה 1 מתוך 5</p>
       <div id="assessment-question" class="question"></div>
@@ -100,7 +100,7 @@
       <button id="completion-home" type="button" class="asset-button">למסך הראשי</button><button id="completion-review" type="button" class="text-link">ללמוד שוב</button>
     </section>
   </main>
-  <footer class="site-footer"><strong>בין השורות</strong><span>מוצאים ספר בספרייה</span><p>Bootstrap 5.3.3 ו־pipwerks SCORM API Wrapper משמשים ברישיון MIT. האיורים נמסרו כחלק מחומרי הפרויקט; יש להשלים את פרטי המקור והרישיון לפני הגשה.</p></footer>
-  <dialog id="component-dialog" class="instruction-dialog" aria-labelledby="dialog-title" aria-describedby="dialog-copy"><div class="dialog-surface"><button type="button" class="close-dialog" aria-label="סגירת החלונית" autofocus>×</button><p class="eyebrow">הינשופה</p><h2 id="dialog-title"></h2><p id="dialog-copy"></p><div id="dialog-book-card" hidden></div><button type="button" class="asset-button close-dialog-action">סגירה</button></div></dialog>
+  <footer class="site-footer"><strong>בין השורות</strong><span>מוצאים ספר בספרייה</span><details class="credits"><summary>קרדיטים ומקורות</summary><p>Bootstrap 5.3.3 ו־pipwerks SCORM API Wrapper משמשים ברישיון MIT. האיורים נמסרו כחלק מחומרי הפרויקט; שם היוצר, מקור האיורים ורישיון השימוש עדיין נדרשים להשלמה לפני ההגשה.</p></details></footer>
+  <dialog id="component-dialog" class="instruction-dialog" aria-labelledby="dialog-title" aria-describedby="dialog-copy"><div class="dialog-surface"><button type="button" class="close-dialog" aria-label="סגירת החלונית" autofocus>×</button><p class="eyebrow">הינשופון</p><h2 id="dialog-title"></h2><p id="dialog-copy"></p><div id="dialog-book-card" hidden></div><button type="button" class="asset-button close-dialog-action">סגירה</button></div></dialog>
 </body>
 </html>

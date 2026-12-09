@@ -10,7 +10,7 @@ import { createTestDocument } from './dom-fixture.mjs';
 export function runImmersiveTests() {
   const results=[], test=(name,action)=>{action();results.push({test:name,passed:true});};
   const clean=text=>text.replace(/[\u0591-\u05c7]/g,'');
-  test('Four dialogue lines share exactly three visual scenes',()=>{assert.deepEqual(introScenes.map(line=>line.scene),[1,2,2,3]);assert.deepEqual(introScenes.map(line=>line.background),['entrance','panorama','panorama','main']);});
+  test('One owl line uses the fixed shelf scene',()=>{assert.deepEqual(introScenes.map(line=>line.scene),[1]);assert.deepEqual(introScenes.map(line=>line.background),['shelves']);});
   test('Display copy stays unvowelled and speech candidates preserve every base letter',()=>{for(const line of introScenes){assert.equal(clean(line.displayText),line.displayText);assert.equal(clean(line.speechText),line.displayText);assert.equal(line.text,line.displayText);assert.equal(line.character,line.speaker);}});
   test('Legacy learning dialogue normalizes to new canonical fields without rewriting',()=>{const line=normalizeDialogue({character:'tuli',text:'תולי מחפש ספרים.',audio:'future.mp3'});assert.equal(line.displayText,'תולי מחפש ספרים.');assert.equal(line.speaker,'tuli');assert.equal(line.audioSrc,'future.mp3');assert.equal(clean(line.speechText),line.displayText);});
   test('Explicit speech text and audio source are preserved',()=>{const line=normalizeDialogue({speaker:'owl',displayText:'ספרים',speechText:'סְפָרִים',audioSrc:'owl.mp3',voicePreference:{voiceURI:'verified'}});assert.equal(line.speechText,'סְפָרִים');assert.equal(line.audio,'owl.mp3');assert.equal(line.voicePreference.voiceURI,'verified');});
@@ -26,25 +26,20 @@ export function runImmersiveTests() {
   test('Denied browser storage does not prevent voice selection',()=>{const denied=createVoicePreferences({synthesis,storage:{getItem(){throw Error();},setItem(){throw Error();}}});denied.set('owl',{voiceURI:'verified',verifiedFemale:true});assert.equal(denied.resolve('owl').verifiedFemale,true);});
   test('Corrupted storage payload is ignored safely',()=>{const corrupted=createVoicePreferences({synthesis,storage:{getItem:()=>JSON.stringify('invalid'),setItem(){}}});corrupted.set('owl',{voiceURI:'verified'});assert.equal(corrupted.resolve('owl').voice.voiceURI,'verified');});
   class Utterance{constructor(text){this.text=text;}}
-  const speech=createSpeechController({synthesis,Utterance,storage:{getItem:()=>null,setItem(){}},schedule:()=>0,clearSchedule(){}});
+  const speech=createSpeechController({synthesis,Utterance,storage:{getItem:()=>JSON.stringify({owl:{voiceURI:'verified',verifiedFemale:true}}),setItem(){}},schedule:()=>0,clearSchedule(){}});
   const line=normalizeDialogue({speaker:'owl',displayText:'ספרים בספרייה'});
   test('Untested niqqud is not used in normal narration',()=>{speech.setLine(line);speech.enable();assert.equal(spoken.at(-1).text,line.displayText);assert.equal(spoken.at(-1).pitch,undefined);});
   test('Verified pronunciation uses separate speechText and keeps display unchanged',()=>{speech.setVoicePreference('owl',{voiceURI:'verified',verifiedFemale:true,pronunciationVerified:true});speech.setLine(line);assert.equal(spoken.at(-1).text,line.speechText);assert.equal(speech.current.displayText,'ספרים בספרייה');assert.equal(speech.voiceStatus().verifiedFemale,true);});
   test('Development comparison never advances the learning dialogue',()=>{let completed=false;speech.setLine({...line,onComplete:()=>completed=true});speech.previewCurrent({pronunciation:false});spoken.at(-1).onend();assert.equal(completed,false);assert.equal(spoken.at(-1).text,line.displayText);assert.equal(speech.current.onComplete instanceof Function,true);speech.stop();});
   test('Voice preview is restricted to explicit local development URL',()=>{assert.equal(voicePreviewEnabled({hostname:'localhost',search:'?voice-preview=1'}),true);assert.equal(voicePreviewEnabled({hostname:'example.com',search:'?voice-preview=1'}),false);assert.equal(voicePreviewEnabled({hostname:'localhost',search:''}),false);});
   test('Development UI enumerates voices with manual female and pronunciation checks',()=>{const document=createTestDocument();document.body=document;const panel=initVoicePreview(speech,{documentRef:document,synthesis});assert.equal(panel.querySelectorAll('select').length,2);assert.equal(panel.querySelectorAll('input').filter(input=>input.type==='checkbox').length,3);assert.equal(panel.querySelectorAll('button').length,2);assert.equal(panel.querySelectorAll('option').length,6);});
-  test('Background configuration uses the supplied entrance, panorama and untouched staircase asset',()=>{assert.ok(libraryBackgrounds.entrance.path.includes('כניסה'));assert.ok(libraryBackgrounds.panorama.path.includes('באור'));assert.ok(libraryBackgrounds.main.path.includes('מדרגות לולייניות'));});
-  test('Background switches preserve the current image until the next loads',()=>{
+  test('Background configuration uses one fixed warm shelf asset',()=>{assert.deepEqual(Object.keys(libraryBackgrounds),['shelves']);assert.ok(libraryBackgrounds.shelves.path.includes('באור זהוב'));});
+  test('Every stage request keeps the same shelf image',()=>{
     const document=createTestDocument();document.getElementById=id=>document.querySelector('#'+id);const root=document.createElement('div');root.id='library-environment';document.append(root);
-    for(let i=0;i<2;i++){const layer=document.createElement('div');layer.className='environment-layer';const image=document.createElement('img');image.style={};layer.append(image);root.append(layer);}
+    const layer=document.createElement('div');layer.className='environment-layer';const image=document.createElement('img');image.style={};layer.append(image);root.append(layer);
     const frames=[];const world=createLibraryEnvironment({documentRef:document,schedule:action=>{frames.push(action);return frames.length;},cancel(){}});
     world.show('entrance');root.children[0].children[0].onload();frames.at(-1)();assert.ok(root.children[0].className.includes('is-visible'));
-    world.show('panorama');assert.ok(root.children[0].className.includes('is-visible'));root.children[1].children[0].onload();frames.at(-1)();assert.equal(world.current,'panorama');assert.ok(root.children[1].className.includes('is-visible'));
-    world.show('main');root.children[0].children[0].onload();frames.at(-1)();assert.ok(root.children[0].children[0].src.endsWith(libraryBackgrounds.main.path));
-  });
-  test('Delayed background loads cannot restore an old scene',()=>{
-    const document=createTestDocument();document.getElementById=id=>document.querySelector('#'+id);const root=document.createElement('div');root.id='library-environment';document.append(root);for(let i=0;i<2;i++){const layer=document.createElement('div');layer.className='environment-layer';const img=document.createElement('img');img.style={};layer.append(img);root.append(layer);}
-    const frames=[];const world=createLibraryEnvironment({documentRef:document,schedule:action=>{frames.push(action);return frames.length;},cancel(){}});world.show('entrance');const old=root.children[0].children[0].onload;world.show('main');old();assert.equal(frames.length,0);assert.equal(world.current,'main');
+    world.show('main');assert.equal(world.current,'shelves');assert.ok(root.children[0].children[0].src.endsWith(libraryBackgrounds.shelves.path));
   });
   test('Prerecorded audioSrc can play without an installed Hebrew voice',()=>{
     let media;class Audio{constructor(src){this.src=src;media=this;}play(){return Promise.resolve();}pause(){}}

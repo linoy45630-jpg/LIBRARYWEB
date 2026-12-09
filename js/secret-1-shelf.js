@@ -5,7 +5,7 @@ export const shelfArtwork = Object.freeze({ xStart: 340, xEnd: 990, surfaces: [6
 export const bookProportions = Object.freeze([{width:1.02,height:1},{width:.96,height:.98},{width:1.06,height:1.04},{width:1,height:.96}]);
 const clamp = (min, value, max) => Math.max(min, Math.min(value, max));
 
-export function coverTransform(viewport, image = libraryBackgrounds.main) {
+export function coverTransform(viewport, image = libraryBackgrounds.shelves) {
   const scale = Math.max(viewport.width / image.width, viewport.height / image.height);
   const tokens = image.position.split(/\s+/);
   const fraction = (token, axis) => token === 'center' ? .5 : token === 'right' || token === 'bottom' ? 1 : token === 'left' || token === 'top' ? 0 : token?.endsWith('%') ? parseFloat(token)/100 : axis === 'x' ? 0 : .5;
@@ -37,16 +37,10 @@ export function initSecret1Shelf({ section, windowRef = window, documentRef = do
   let frame = null;
   function update() {
     frame = null; if (section.hidden) return;
-    const active = [...world.querySelectorAll('.environment-layer')].find(layer=>layer.className.split(/\s+/).includes('is-visible'))?.querySelector('img');
-    if (windowRef.innerWidth >= 1200 && active?.getAttribute('src') !== libraryBackgrounds.main.path) { section.dataset.shelfMode='pending'; return; }
-    const viewport = world.getBoundingClientRect(), sectionRect = section.getBoundingClientRect();
-    const padding = parseFloat(windowRef.getComputedStyle?.(section).paddingLeft) || 24;
-    const layout = computeSecret1Shelf({viewport,section:sectionRect,padding,headerBottom:documentRef.querySelector('.site-header')?.getBoundingClientRect().bottom || 90,footerHeight:documentRef.querySelector('.site-footer')?.getBoundingClientRect().height || 40});
-    section.dataset.shelfMode = layout.mode;
-    if (layout.mode !== 'anchored') return;
-    const values = {'--secret-1-shelf-left':layout.left,'--secret-1-shelf-top':layout.top,'--secret-1-shelf-width':layout.width,'--secret-1-shelf-height':layout.maxHeight,'--secret-1-book-height':layout.baseHeight,'--secret-1-book-width':layout.bookWidth,'--secret-1-book-gap':layout.gap,'--secret-1-ui-width':layout.uiWidth};
-    for (const [name,value] of Object.entries(values)) section.style.setProperty(name,value.toFixed(3)+'px');
-    section.dataset.shelfSourceY = String(layout.sourceShelfY);
+    // The former desktop anchoring depended on the removed staircase background.
+    // Keep the interactive books in normal document flow over the fixed shelves.
+    section.dataset.shelfMode = 'flow';
+    return;
   }
   function refresh() { if (frame !== null) return; if (windowRef.requestAnimationFrame) frame=windowRef.requestAnimationFrame(update); else update(); }
   windowRef.addEventListener('resize',refresh); windowRef.addEventListener('scroll',refresh,{passive:true});

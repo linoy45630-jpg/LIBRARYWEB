@@ -18,6 +18,7 @@ export function initSecret3({ onComplete = () => {} } = {}) {
   const original = [...sampleAuthors].sort((a, b) => compareHebrew(a.surname, b.surname));
   let visible = original, state = 'surname', activeLetter = -1, announcements = 0;
   const elements = new Map();
+  const hebrewLetter = value => `${value}׳`;
   function announce(value) { presentDialogue('secret-3', instruction.textContent && instruction.textContent !== value ? [value, instruction.textContent] : value); feedback.textContent = value; live.textContent = (++announcements) + '. ' + value; }
   function letters(node, value, active) {
     node.replaceChildren();
@@ -34,7 +35,15 @@ export function initSecret3({ onComplete = () => {} } = {}) {
     button.append(title, first, last); li.append(button); elements.set(author, { li, button, last });
     button.addEventListener('click', () => {
       if (state !== 'find-book') return;
-      if (author.surname !== sampleBook.surname || author.title !== sampleBook.title) { announce(approved.secret3Incorrect); return; }
+      if (author.surname !== sampleBook.surname || author.title !== sampleBook.title) {
+        const chosen = normalizeHebrew(author.surname);
+        const comparisonIndex = [...target].findIndex((letter, index) => chosen[index] !== letter);
+        const index = comparisonIndex < 0 ? 2 : comparisonIndex;
+        const focusedHint = index >= 2
+          ? `כל השמות בקבוצה מתחילים בבר. בשם ברק האות השלישית היא ${hebrewLetter(target[2])}, ובשם ${author.surname} האות השלישית היא ${hebrewLetter(chosen[2])}. נסו שוב.`
+          : approved.secret3Incorrect;
+        announce(focusedHint); return;
+      }
       state = 'completed'; section.dataset.searchState = state;
       instruction.textContent = sampleBook.title;
       elements.forEach(item => { item.button.disabled = false; item.button.setAttribute('aria-disabled', 'true'); });

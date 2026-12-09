@@ -39,6 +39,6 @@ export async function runRevisedFlowTests() {
 
   check('Normal assessment contains all five questions and optional Secret 1 check remains off',()=>{const q=createAssessmentState();assert.equal(q.questions.length,5);assert.equal(secret1OptionalCheck.enabled,false);assert.deepEqual(q.questions.map(x=>x.id),['q1','q2','q3','q4','q5']);});
   const html=await readFile(new URL('../index.html',import.meta.url),'utf8');const source=await readFile(new URL('../docs/inspection/revised-spec-2026-11-09.txt',import.meta.url),'utf8');
-  check('Completion uses revised approved wording without scores',()=>{for(const key of ['completionTitle','completionBody','completionAction']){assert.ok(source.includes(approved[key]));assert.ok(html.includes('data-copy="'+key+'"'));}approved.completionSummary.forEach(text=>assert.ok(source.includes(text)));});
+  check('Completion uses approved copy and the updated three-step library reminder without scores',()=>{for(const key of ['completionTitle','completionBody','completionAction']){assert.ok(source.includes(approved[key]));assert.ok(html.includes('data-copy="'+key+'"'));}assert.deepEqual(approved.completionSummary,['בודקים את סוג הספר בכרטיס','קוראים את שלט המדף','מחפשים לפי שם המשפחה של המחבר']);assert.equal(html.includes('ציון מספרי'),true);});
   return results;
 }

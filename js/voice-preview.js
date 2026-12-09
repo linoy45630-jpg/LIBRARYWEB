@@ -5,21 +5,21 @@ export function voicePreviewEnabled(location = globalThis.location) {
 export function initVoicePreview(speech, { documentRef = document, synthesis = globalThis.speechSynthesis } = {}) {
   const panel = documentRef.createElement('details'); panel.className = 'voice-preview';
   const summary = documentRef.createElement('summary'); summary.textContent = 'כלי פיתוח: בחירת קולות ובדיקת הגייה'; panel.append(summary);
-  const note = documentRef.createElement('p'); note.textContent = 'הדפדפן אינו מספק נתון מגדר תקני. האזינו לדיאלוג פעיל לפני אישור קול נשי. סימון הניקוד חל רק על הקול הנבחר; בטלו אם ההגייה פחות ברורה.'; panel.append(note);
+  const note = documentRef.createElement('p'); note.textContent = 'הדפדפן אינו מספק נתון מגדר תקני. לינשופון נעדיף קול עברי גברי; האזינו לקול לפני האישור. סימון הניקוד חל רק על הקול הנבחר.'; panel.append(note);
   const rows = [];
   for (const speaker of ['owl', 'tuli']) {
-    const row = documentRef.createElement('fieldset'), legend = documentRef.createElement('legend'); legend.textContent = speaker === 'owl' ? 'קול הינשופה' : 'קול תולי'; row.append(legend);
+    const row = documentRef.createElement('fieldset'), legend = documentRef.createElement('legend'); legend.textContent = speaker === 'owl' ? 'קול הינשופון' : 'קול תולי'; row.append(legend);
     const label = documentRef.createElement('label'); label.textContent = 'קול עברי '; const select = documentRef.createElement('select'); select.setAttribute('aria-label', legend.textContent); label.append(select); row.append(label);
     function checkbox(text) { const wrapper = documentRef.createElement('label'), input = documentRef.createElement('input'); input.type = 'checkbox'; wrapper.append(input, documentRef.createTextNode(text)); row.append(wrapper); return input; }
-    const female = speaker === 'owl' ? checkbox('האזנתי ואימתתי שזהו קול נשי מתאים לינשופה') : null;
+    const male = speaker === 'owl' ? checkbox('האזנתי ואימתתי שזהו קול גברי מתאים לינשופון') : null;
     const pronunciation = checkbox('השוויתי: הניקוד משפר את ההגייה בקול זה');
     function populate() {
       select.replaceChildren();
       const fallback = documentRef.createElement('option'); fallback.value = ''; fallback.textContent = 'קול עברי חלופי — ללא אימות מגדר'; select.append(fallback);
       for (const voice of speech.voices()) { const option = documentRef.createElement('option'); option.value = voice.voiceURI; option.textContent = voice.name + ' · ' + voice.lang; select.append(option); }
-      const saved = speech.preferences.get(speaker); select.value = saved.voiceURI || ''; if (female) female.checked = saved.verifiedFemale === true; pronunciation.checked = saved.pronunciationVerified === true;
+      const saved = speech.preferences.get(speaker); select.value = saved.voiceURI || ''; if (male) male.checked = saved.verifiedMale === true; pronunciation.checked = saved.pronunciationVerified === true;
     }
-    function save() { speech.setVoicePreference(speaker, { voiceURI: select.value, verifiedFemale: female?.checked === true, pronunciationVerified: pronunciation.checked }); }
+    function save() { speech.setVoicePreference(speaker, { voiceURI: select.value, verifiedMale: male?.checked === true, pronunciationVerified: pronunciation.checked }); }
     select.addEventListener('change', () => { if (female) female.checked = false; pronunciation.checked = false; save(); });
     female?.addEventListener('change', save); pronunciation.addEventListener('change', save);
     rows.push(populate); populate(); panel.append(row);
