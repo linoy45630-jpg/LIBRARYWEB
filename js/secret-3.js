@@ -1,7 +1,7 @@
 import { presentDialogue } from './dialogue-events.js';
 import { approved } from './content.js';
 import { sampleBook, sampleAuthors, secret3SupportCopy } from './provisional-content.js';
-import { createBookCard, createDialogue } from './components.js';
+import { createBookCard } from './components.js';
 import { HEBREW_ALPHABET, compareHebrew, normalizeHebrew } from './hebrew-order.js';
 
 export function initSecret3({ onComplete = () => {} } = {}) {
@@ -11,7 +11,7 @@ export function initSecret3({ onComplete = () => {} } = {}) {
   cardSlot.append(createBookCard(sampleBook, { interactiveSurname: true }));
   const surname = cardSlot.querySelector('.author-surname');
   const books = get('author-books'), choices = get('author-choices');
-  const instruction = get('author-instruction'), feedback = get('author-feedback');
+  const instruction = get('author-instruction');
   const live = get('author-announcement'), next = get('secret-3-next');
   const completion = get('secret-3-completion'), shelf = get('secret-3-shelf');
   const target = normalizeHebrew(sampleBook.surname);
@@ -19,7 +19,8 @@ export function initSecret3({ onComplete = () => {} } = {}) {
   let visible = original, state = 'surname', activeLetter = -1, announcements = 0;
   const elements = new Map();
   const hebrewLetter = value => `${value}׳`;
-  function announce(value) { presentDialogue('secret-3', instruction.textContent && instruction.textContent !== value ? [value, instruction.textContent] : value); feedback.textContent = value; live.textContent = (++announcements) + '. ' + value; }
+  // Feedback is shown once, in the owl's bubble; the live region repeats it for screen readers.
+  function announce(value) { presentDialogue('secret-3', instruction.textContent && instruction.textContent !== value ? [value, instruction.textContent] : value, { reveal: true }); live.textContent = (++announcements) + '. ' + value; }
   function letters(node, value, active) {
     node.replaceChildren();
     [...value].forEach((letter, index) => { const span = document.createElement(index === active ? 'mark' : 'span'); span.textContent = letter; node.append(span); });
@@ -49,8 +50,7 @@ export function initSecret3({ onComplete = () => {} } = {}) {
       elements.forEach(item => { item.button.disabled = false; item.button.setAttribute('aria-disabled', 'true'); });
       button.classList.add('found-book'); button.setAttribute('aria-pressed', 'true');
       get('found-book-title').textContent = author.title; get('found-book-title').hidden = false;
-      completion.append(createDialogue(approved.secret3ClosingOwl), createDialogue(approved.secret3ClosingTuli, 'תולי'));
-      completion.hidden = false; next.disabled = false; announce(approved.secret3Correct); presentDialogue('secret-3', [approved.secret3Correct, approved.secret3ClosingOwl, { character: 'tuli', text: approved.secret3ClosingTuli, expression: 'celebrating' }]); onComplete();
+      next.disabled = false; live.textContent = (++announcements) + '. ' + approved.secret3Correct; presentDialogue('secret-3', [approved.secret3Correct, approved.secret3ClosingOwl], { reveal: true }); onComplete();
     });
   });
   function draw() {

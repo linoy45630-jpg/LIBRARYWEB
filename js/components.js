@@ -8,7 +8,7 @@ export function createBookCard(book, { highlight = null, interactiveSurname = fa
   image.src = 'assets/כרטיס פרטי ספר מעוטר בעברית.png';
   image.alt = ''; image.width = 1024; image.height = 1536; image.loading = 'lazy';
   card.append(image);
-  const fields = [['title', 'שם הספר', book.title], ['author', 'שם המחבר', `${book.firstName} ${book.surname}`], ['genre', 'ג׳אנר', book.genre], ['year', 'שנת הוצאה', book.year]];
+  const fields = [['title', 'שם הספר', book.title], ['author', 'שם המחבר', `${book.firstName} ${book.surname}`], ['genre', 'ז׳אנר', book.genre], ['year', 'שנת הוצאה', book.year]];
   const list = document.createElement('dl');
   fields.forEach(([key, label, value]) => {
     const term = document.createElement('dt'); term.className = 'visually-hidden'; term.textContent = label;
@@ -28,7 +28,7 @@ export function createBookCard(book, { highlight = null, interactiveSurname = fa
   figure.append(card, caption); return figure;
 }
 
-export function createDialogue(text, speaker = 'הינשופון') {
+export function createDialogue(text, speaker = 'הינשופה') {
   const block = document.createElement('div'); block.className = 'guide-dialogue';
   const label = document.createElement('strong'); label.textContent = speaker;
   const copy = document.createElement('p'); copy.textContent = text;

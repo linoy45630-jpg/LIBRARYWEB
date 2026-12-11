@@ -21,8 +21,13 @@ export function createSpeechController({ synthesis = globalThis.speechSynthesis,
     const error = event => { if (active()) { settled = true; clearWatchdog(); update(event?.error === 'not-allowed' ? 'blocked' : 'error'); } };
     try {
       if (line.audioSrc && AudioClass) {
-        media = new AudioClass(line.audioSrc); media.onplaying = start; media.onended = finish; media.onerror = error;
-        media.play()?.catch(error); return true;
+        const clip = media = new AudioClass(line.audioSrc); clip.onplaying = start; clip.onended = finish; clip.onerror = error;
+        if (line.audioStart) clip.currentTime = line.audioStart;
+        if (Number.isFinite(line.audioEnd)) {
+          // A page of a longer line stops at its own boundary in the shared recording.
+          const timer = setInterval(() => { if (!active()) clearInterval(timer); else if (clip.currentTime >= line.audioEnd) { clearInterval(timer); clip.pause(); finish(); } }, 40);
+        }
+        clip.play()?.catch(error); return true;
       }
       const available = voices();
       // Do not silently narrate Hebrew through an unrelated language voice.

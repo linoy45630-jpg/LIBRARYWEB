@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { subscribeDialogue } from '../js/dialogue-events.js';
 import { readFile } from 'node:fs/promises';
 
 // Event-level regression tests against the actual production modules.
@@ -98,16 +99,17 @@ export async function runSecret1Tests() {
   check('Review of early book removes card and does not finish book 4', () => {
     open(0); assert.ok(nodes['dialog-book-card'].hidden); assert.equal(nodes['dialog-book-card'].children.length, 0); close.click(); assert.ok(nodes['secret-1-summary'].hidden);
   });
-  check('Book 4 closing reveals exact two-speaker summary and enables next', () => {
-    open(3); assert.ok(nodes['secret-1-next'].disabled); closeAction.click();
+  check('Book 4 closing: the owl alone says the closing line in its bubble, and next is enabled', () => {
+    const presented = []; const stop = subscribeDialogue(event => { if (event.stage === 'secret-1') presented.push(event); });
+    open(3); assert.ok(nodes['secret-1-next'].disabled); closeAction.click(); stop();
     assert.equal(nodes['secret-1-summary'].hidden, false); assert.equal(nodes['secret-1-next'].disabled, false);
-    const dialogues = nodes['secret-1-summary'].children; assert.equal(dialogues.length, 2);
-    assert.equal(dialogues[0].children[1].textContent, approved.secret1ClosingOwl);
-    assert.equal(dialogues[1].children[0].textContent, 'תולי'); assert.equal(dialogues[1].children[1].textContent, approved.secret1ClosingTuli);
+    // No copy of the closing is added below the bubble.
+    assert.equal(nodes['secret-1-summary'].children.length, 0);
+    const closing = presented.at(-1); assert.deepEqual(closing.lines.map(line => line.displayText), [approved.secret1ClosingOwl]); assert.equal(closing.lines[0].character, 'owl');
     assert.equal(document.activeElement, books[3]);
   });
   check('Reviews never duplicate closing dialogue or card', () => {
-    open(3); close.click(); open(2); assert.equal(nodes['dialog-book-card'].children.length, 1); close.click(); assert.equal(nodes['secret-1-summary'].children.length, 2); assert.equal(completionCalls, 1);
+    open(3); close.click(); open(2); assert.equal(nodes['dialog-book-card'].children.length, 1); close.click(); assert.equal(nodes['secret-1-summary'].children.length, 0); assert.equal(completionCalls, 1);
   });
   check('Next navigates only after completion and moves focus to existing heading', () => {
     nodes['secret-1-next'].click(); assert.equal(window.location.hash, 'secret-2'); assert.equal(document.activeElement, nodes['secret-2-title']);

@@ -55,13 +55,13 @@ export async function runUiIntegrationTests(){
  try{
   globalThis.speechSynthesis={getVoices:()=>[{name:'Microsoft Hila Desktop',lang:'he-IL',voiceURI:'test'}],speak:u=>spoken.push(u),cancel(){}};globalThis.SpeechSynthesisUtterance=class{constructor(text){this.text=text;}};globalThis.localStorage={getItem:()=>null,setItem(){}};
   controller=initDialogueController();ui.stage('secret-1');const copy=controller.panel.querySelector('.speech-bubble-inner').querySelector('p');const buttons=ui.nodes['secret-1-guide-audio'].querySelectorAll('button');
-  const continueButton=buttons.find(button=>button.getAttribute('aria-label')==='להמשך הדיאלוג');const replayButton=buttons.find(button=>button.getAttribute('aria-label')==='האזנה חוזרת לדיאלוג הנוכחי');
-  test('Long dialogue uses a clear Continue control outside the bubble',()=>{assert.ok(controller.pagination.segments.length>1);assert.equal(continueButton.querySelector('span').textContent,'המשך');});
-  controller.speech.enable();test('Only the visible segment is narrated',()=>assert.equal(spoken.at(-1).text,copy.textContent));
-  spoken.at(-1).onstart();spoken.at(-1).onend();test('Speech completion never turns a dialogue page',()=>assert.equal(controller.pagination.index,0));
-  replayButton.click();test('Replay repeats the current segment',()=>assert.equal(spoken.at(-1).text,copy.textContent));
-  const stale=spoken.at(-1);continueButton.click();stale.onend();test('Continue advances once and invalidates old callbacks',()=>{assert.equal(controller.pagination.index,1);assert.equal(spoken.at(-1).text,copy.textContent);});
-  ui.books[0].click();test('Tuli narrates full book content while guide text stays separate',()=>{assert.equal(controller.speech.current.speaker,'tuli');assert.equal(spoken.at(-1).text,approved.books[0].text);assert.notEqual(copy.textContent,approved.books[0].text);});
+  const continueButton=buttons.find(button=>button.getAttribute('aria-label')==='להמשך הדיאלוג');const replayButton=buttons.find(button=>button.getAttribute('aria-label')==='השמעה חוזרת של התוכן וההנחיות בעמוד הזה');
+  test('Without narration, a long dialogue offers a Continue control outside the bubble',()=>{assert.ok(controller.pagination.segments.length>1);assert.equal(continueButton.querySelector('span').textContent,'המשך');assert.equal(continueButton.hidden,false);});
+  controller.speech.enable();test('Only the visible segment is narrated, and Continue is not needed while the owl speaks',()=>{assert.equal(spoken.at(-1).text,copy.textContent);assert.equal(continueButton.hidden,true);});
+  spoken.at(-1).onstart();spoken.at(-1).onend();test('Finishing a segment moves on to the next one by itself',()=>{assert.equal(controller.pagination.index,1);assert.equal(spoken.at(-1).text,copy.textContent);});
+  const stale=spoken.at(-1);replayButton.click();test('Replay starts again from the first thing the owl said in this stage',()=>{assert.equal(controller.pagination.index,0);assert.equal(spoken.at(-1).text,copy.textContent);});
+  stale.onend();test('Replay invalidates old callbacks',()=>assert.equal(controller.pagination.index,0));
+  ui.books[0].click();test('The owl narrates full book content while guide text stays separate',()=>{assert.equal(controller.speech.current.speaker,'owl');assert.equal(spoken.at(-1).text,approved.books[0].text);assert.notEqual(copy.textContent,approved.books[0].text);});
   ui.nodes['secret-1'].dispatch('keydown',{key:'Escape'});test('Escape closes with original focus and progression',()=>{assert.equal(ui.dialog.open,false);assert.deepEqual(ui.locks(),[false,false,true,true]);assert.equal(ui.document.activeElement,ui.books[0]);});
  }finally{controller?.destroy();ui.restore();globalThis.speechSynthesis=saved.synthesis;globalThis.SpeechSynthesisUtterance=saved.Utterance;globalThis.localStorage=saved.storage;}
  return results;

@@ -1,0 +1,58 @@
+/* Text size: every project font size is multiplied by --text-scale; rem-based
+   styles (Bootstrap, parent guide, glossary) follow the root font size. */
+:root { --text-scale: 1; }
+html[data-text-size="large"] { --text-scale: 1.25; font-size: 125%; }
+
+/* Header tools: glossary, text size and the parent guide, available at every stage. */
+.header-tools { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: flex-end; }
+.header-tools .header-tool {
+  min-height: 44px; min-width: 44px; padding: 6px 12px;
+  border: 1px solid #e0b867; border-radius: 8px;
+  background: #f6e2a8; color: #0b3336;
+  font: inherit; font-size: calc(14px * var(--text-scale, 1)); font-weight: 700; line-height: 1.2;
+  white-space: nowrap; cursor: pointer;
+}
+.header-tools .header-tool:hover { background: #fff3d4; }
+.header-tools .header-tool:focus-visible { outline: 3px solid #fff3d4; outline-offset: 3px; }
+.header-tools .header-tool span[aria-hidden="true"] { display: inline-block; min-width: 1.6em; }
+@media (max-width: 1100px) {
+  .header-inner { flex-wrap: wrap; }
+  .header-tools { order: 3; width: 100%; justify-content: flex-start; }
+}
+@media (max-width: 720px) {
+  .header-tools { grid-column: 1 / -1; gap: 4px; }
+  .header-tools .header-tool { flex: 1 1 0; padding-inline: 6px; white-space: normal; }
+}
+
+/* Glossary dialog */
+.glossary {
+  width: min(720px, calc(100vw - 24px)); max-width: none;
+  max-height: calc(100dvh - 24px); margin: auto; padding: 0;
+  border: 3px solid #c9a24f; border-radius: 14px;
+  background: #fffaf0; color: #30251b;
+  box-shadow: 0 18px 50px #0008;
+}
+.glossary::backdrop { background: #0b3336b3; }
+.glossary-surface { max-height: calc(100dvh - 30px); overflow: auto; overscroll-behavior: contain; padding: 0 clamp(16px, 4vw, 32px) 24px; font-size: 1.0625rem; line-height: 1.7; }
+.glossary-head { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 0 10px; background: #fffaf0; border-bottom: 2px solid #e8d3a2; }
+.glossary-head h2 { margin: 0; font-size: 1.6rem; color: #124b4b; }
+.glossary-close { min-width: 44px; min-height: 44px; border: 1px solid #124b4b; border-radius: 50%; background: #124b4b; color: #fff8e7; font-size: 1.5rem; line-height: 1; cursor: pointer; }
+.glossary-lead { margin: 12px 0; }
+.glossary-index ul { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 8px; padding: 0; list-style: none; }
+.glossary-jump { min-height: 44px; padding: 6px 12px; border: 1px solid #c9a24f; border-radius: 22px; background: #f6e2a8; color: #0b3336; font: inherit; font-weight: 700; cursor: pointer; }
+.glossary-jump:hover { background: #fff3d4; }
+.glossary-term { margin-top: 18px; padding: 14px 16px; border-inline-start: 5px solid #c9a24f; border-radius: 8px; background: #f8ecd2; scroll-margin-top: 80px; }
+.glossary-term h3 { margin: 0 0 6px; font-size: 1.3rem; color: #124b4b; scroll-margin-top: 80px; }
+.glossary-term p { margin: 0 0 8px; }
+.glossary-term p:last-child { margin-bottom: 0; }
+.glossary-example { padding: 8px 12px; border-radius: 6px; background: #fffaf0; }
+.glossary-example strong { color: #7a2e1d; }
+.glossary .glossary-done { display: block; margin: 22px auto 0; }
+.glossary :focus-visible { outline: 3px solid #96511d; outline-offset: 3px; }
+@media (max-width: 560px) {
+  .glossary { width: 100vw; max-height: 100dvh; height: 100dvh; border-radius: 0; border-width: 0; }
+  .glossary-surface { max-height: 100dvh; }
+}
+
+/* Assessment sequence: the third step is shown with letters, the search-by-name clue. */
+.sequence-visual.sequence-letters { display: inline-flex; align-items: center; justify-content: center; min-width: 60px; min-height: 60px; padding: 4px 8px; border: 2px solid #c9a24f; border-radius: 8px; background: #fffaf0; color: #124b4b; font-weight: 800; font-size: calc(18px * var(--text-scale, 1)); letter-spacing: .15em; }

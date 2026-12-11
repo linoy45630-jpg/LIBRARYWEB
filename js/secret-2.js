@@ -1,13 +1,10 @@
 import { presentDialogue } from './dialogue-events.js';
 import { approved } from './content.js';
 import { sampleBook } from './provisional-content.js';
-import { createDialogue } from './components.js';
 
 export function initSecret2({ onComplete = () => {} } = {}) {
   const section = document.querySelector('#secret-2');
   const shelves = section.querySelector('#genre-shelves');
-  const feedback = section.querySelector('#genre-feedback');
-  const feedbackText = section.querySelector('#genre-feedback-text');
   const announcement = section.querySelector('#genre-announcement');
   const transition = section.querySelector('#secret-2-transition');
   const next = section.querySelector('#secret-2-next');
@@ -23,7 +20,6 @@ export function initSecret2({ onComplete = () => {} } = {}) {
     shelf.type = 'button'; shelf.className = 'genre-shelf';
     shelf.setAttribute('aria-label', `מדף ${genre}`);
     shelf.setAttribute('aria-pressed', 'false');
-    shelf.setAttribute('aria-controls', 'genre-feedback');
     const sign = document.createElement('span'); sign.className = 'shelf-sign'; sign.textContent = genre;
     const spines = document.createElement('span'); spines.className = 'decorative-spines'; spines.setAttribute('aria-hidden', 'true');
     for (let i = 0; i < 7; i++) spines.append(document.createElement('span'));
@@ -44,12 +40,12 @@ export function initSecret2({ onComplete = () => {} } = {}) {
       shelf.classList.toggle('is-incorrect', !correct);
       shelf.classList.toggle('is-correct', correct);
       state.textContent = correct ? 'המדף המתאים' : 'נסו שוב';
-      feedbackText.textContent = correct ? approved.secret2Correct : approved.secret2Incorrect;
-      feedback.hidden = false;
-      presentDialogue('secret-2', { character: 'owl', text: feedbackText.textContent, expression: correct ? 'encouraging' : 'thinking' });
+      const message = correct ? approved.secret2Correct : approved.secret2Incorrect;
+      // Feedback appears once, in the owl's bubble; the live region repeats it for screen readers.
+      if (!correct) presentDialogue('secret-2', { character: 'owl', text: message, expression: 'thinking' }, { reveal: true });
       // Attempt number ensures repeated identical errors produce a changed live
       // region without changing or duplicating the visible approved dialogue.
-      announcement.textContent = `ניסיון ${attempts}. ${feedbackText.textContent}`;
+      announcement.textContent = `ניסיון ${attempts}. ${message}`;
       if (!correct) {
         incorrectAttempts += 1;
         if (incorrectAttempts >= 2) genreField.classList.add('genre-hint');
@@ -59,21 +55,13 @@ export function initSecret2({ onComplete = () => {} } = {}) {
       genreField.classList.toggle('genre-hint', false);
       genreField.classList.add('field-highlight');
       buttons.forEach(button => button.setAttribute('aria-disabled', 'true'));
-      transition.append(createDialogue(approved.secret2TuliTransition, 'תולי'), createDialogue(approved.secret2OwlTransition));
-      transition.hidden = false;
-      presentDialogue('secret-2', [approved.secret2Correct, { character: 'tuli', text: approved.secret2TuliTransition, expression: 'excited' }, approved.secret2OwlTransition]);
+      presentDialogue('secret-2', [{ character: 'owl', text: approved.secret2Correct, expression: 'encouraging' }, approved.secret2Transition], { reveal: true });
       next.disabled = false;
       onComplete();
     });
     return shelf;
   });
 
-  // Dismissible inline feedback keeps the book card and shelf signs visible.
-  // It does not use or interfere with Secret 1's modal dialog or focus handlers.
-  section.querySelector('#close-genre-feedback').addEventListener('click', () => {
-    feedback.hidden = true;
-    lastSelection?.focus({ preventScroll: true });
-  });
   next.addEventListener('click', () => {
     if (!completed) return;
     window.location.hash = 'secret-3';

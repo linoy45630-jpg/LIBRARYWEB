@@ -1,4 +1,7 @@
 import { initDialogueController } from './dialogue-controller.js';
+import { initParentPath } from './parent-path.js';
+import { initGlossary } from './glossary.js';
+import { initTextSize } from './text-size.js';
 import { initVoicePreview, voicePreviewEnabled } from './voice-preview.js';
 import { approved } from './content.js';
 import { sampleBook, introMedia } from './provisional-content.js';
@@ -19,7 +22,6 @@ approved.scenes.forEach((scene, index) => {
   scene.lines.forEach(line => { const p = document.createElement('p'); p.textContent = line; article.append(p); });
   document.querySelector('#opening-scenes').append(article);
 });
-document.querySelector('#secret-3-tuli-introduction').append(createDialogue(approved.secret3TuliIntroduction, 'תולי'));
 approved.completionSummary.forEach(text => { const li = document.createElement('li'); li.textContent = text; document.querySelector('#completion-summary').append(li); });
 
 // Future media replaces the storyboard only when a real video is supplied.
@@ -52,8 +54,15 @@ assessment = initAssessment({ onComplete: () => {
   flow.visit('completion');
 } });
 
-const dialogue = initDialogueController({ video: !!introMedia.video, onOpeningComplete: () => {
-  flow.complete('opening');
-  flow.visit('secret-1');
-} });
+const dialogue = initDialogueController({ video: !!introMedia.video,
+  // Narration never starts behind the parent guide.
+  allowAutoSpeech: () => !document.getElementById('parent-path')?.open,
+  onOpeningComplete: () => {
+    flow.complete('opening');
+    flow.visit('secret-1');
+  } });
+const stopChildAudio = () => { dialogue.speech.stop(); document.querySelector('#intro-media video')?.pause(); };
+initParentPath(stopChildAudio);
+initGlossary({ onOpen: () => dialogue.speech.pause() });
+initTextSize();
 if (voicePreviewEnabled()) initVoicePreview(dialogue.speech);

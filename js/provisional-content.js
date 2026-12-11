@@ -10,9 +10,9 @@ export const sampleAuthors = [
 ];
 export const introMedia = { video: null, captions: null, poster: null };
 // PROVISIONAL optional Secret 1 check: disabled and never rendered for learners.
-export const secret1OptionalCheck = { enabled: false, prompt: 'תולי רוצה לדעת מי כתב את הספר. על איזה פרט בכרטיס צריך ללחוץ?', correctField: 'author' };
+export const secret1OptionalCheck = { enabled: false, prompt: 'רוצים לדעת מי כתב את הספר. על איזה פרט בכרטיס צריך ללחוץ?', correctField: 'author' };
 // Final connecting line for the accessible illustrated opening.
-export const openingLink = 'אל דאגה, תולי! נגלה יחד שלושה סודות שיעזרו לנו למצוא את הספר.';
+export const openingLink = 'בואו נגלה יחד שלושה סודות שיעזרו לנו למצוא את הספר.';
 // Supporting microcopy completes the approved Secret 3 interaction.
 export const secret3SupportCopy = {
   secondPrompt: 'האות השנייה בכרטיס מודגשת. בחרו את קבוצת שתי האותיות המתאימה.',

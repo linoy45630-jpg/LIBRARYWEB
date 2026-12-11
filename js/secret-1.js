@@ -1,7 +1,7 @@
 import { presentDialogue } from './dialogue-events.js';
 import { approved } from './content.js';
 import { sampleBook } from './provisional-content.js';
-import { createBookCard, createDialogue } from './components.js';
+import { createBookCard } from './components.js';
 import { initSceneBookPresentation } from './secret-1-reading.js';
 
 // A book is completed when its popup is closed, including with Escape.
@@ -39,7 +39,7 @@ export function initSecret1({ onComplete = () => {} } = {}) {
       cardSlot.hidden = index < 2;
       if (index >= 2) cardSlot.append(createBookCard(sampleBook));
       if (presentation) presentation.open(index); else dialog.showModal();
-      if (presentation) presentDialogue('secret-1', { speaker: 'tuli', displayText: book.text }, { presentation: 'book', characterTarget: 'secret-1-tuli', controlTarget: 'secret-1-book-audio', guideText: approved.secret1Instruction });
+      if (presentation) presentDialogue('secret-1', { speaker: 'owl', displayText: book.text }, { presentation: 'book', characterTarget: 'secret-1-narrator-figure', controlTarget: 'secret-1-book-audio', guideText: approved.secret1Instruction });
       else presentDialogue('secret-1', book.text, { inDialog: true });
       dialog.scrollTop = 0;
       if (presentation) presentation.focus(); else dialog.querySelector('.close-dialog').focus({ preventScroll: true });
@@ -60,9 +60,9 @@ export function initSecret1({ onComplete = () => {} } = {}) {
     next.disabled = completedCount < buttons.length;
     if (completedCount === buttons.length) {
       if (summary.hidden) {
-        summary.append(createDialogue(approved.secret1ClosingOwl), createDialogue(approved.secret1ClosingTuli, 'תולי'));
-        summary.hidden = false;
-        presentDialogue('secret-1', [approved.secret1ClosingOwl, { character: 'tuli', text: approved.secret1ClosingTuli, expression: 'excited' }]);
+        summary.hidden = false; // Marks the closing as presented once; the element itself stays empty.
+        // The owl's bubble is the only place the closing line is shown.
+        presentDialogue('secret-1', [approved.secret1ClosingOwl], { reveal: true });
         onComplete();
       }
       if (result?.hidden) {

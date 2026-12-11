@@ -35,14 +35,14 @@ export async function runAssessmentTests() {
     assert.equal(q.questions[0].type,'sequence');assert.equal(q.questions.slice(1).every(x=>x.type==='single'),true);
   });
   check('Question 1 has exactly the newly requested three step texts',()=>{
-    assert.deepEqual(assessmentQuestions[0].steps,['בודקים בכרטיס את סוג הספר','ניגשים למדף המתאים לפי השלט','מחפשים לפי שם המשפחה של המחבר']);
+    assert.deepEqual(assessmentQuestions[0].steps,['בודקים בכרטיס את הז׳אנר','ניגשים למדף המתאים לפי השלט','מחפשים לפי שם המשפחה של המחבר']);
   });
   check('Unanswered, partial and incorrect sequence states never unlock next',()=>{
     const q=createAssessmentState();assert.equal(q.check(),'unanswered');assert.equal(q.next(),'blocked');
     q.move(0,1);assert.equal(q.check(),'partial');q.move(1,0);assert.equal(q.check(),'incorrect');assert.equal(q.next(),'blocked');
   });
   check('Sequence DOM contains three relevant illustrations and drag alternatives',()=>{
-    const f=fixture();assert.equal(f.section.querySelectorAll('.sequence-visual').length,3);assert.equal(f.section.querySelectorAll('img').length,2);assert.equal(f.section.querySelectorAll('.decorative-spines').length,1);assert.equal(f.section.querySelectorAll('select').length,3);assert.equal(f.section.querySelectorAll('li').every(row=>row.draggable),true);
+    const f=fixture();assert.equal(f.section.querySelectorAll('.sequence-visual').length,3);assert.equal(f.section.querySelectorAll('img').length,1);assert.equal(f.section.querySelectorAll('.sequence-letters').length,1);assert.equal(f.section.querySelectorAll('.decorative-spines').length,1);assert.equal(f.section.querySelectorAll('select').length,3);assert.equal(f.section.querySelectorAll('li').every(row=>row.draggable),true);
   });
   check('Up/down controls operate without dragging and restore control focus',()=>{
     const f=fixture();for(let i=0;i<2;i++){const row=f.section.querySelectorAll('li').find(li=>li.querySelector('.sequence-text').textContent===assessmentQuestions[0].steps[2]);row.querySelectorAll('button').find(b=>b.textContent==='למטה').click();}

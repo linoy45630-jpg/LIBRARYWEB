@@ -12,13 +12,13 @@
 }
 .library-scene .integrated-dialogue .guide-character img,
 #secret-1 #secret-1-guide .guide-character img,
-#secret-1 #secret-1-tuli img {
+#secret-1 #secret-1-narrator-figure img {
   display: block; width: auto !important; height: var(--owl-art-height) !important;
   max-height: none !important; max-width: none !important; object-fit: contain;
 }
 .library-scene .guide-character[data-character="tuli"] img,
 #secret-1 #secret-1-guide .guide-character[data-character="tuli"] img,
-#secret-1 #secret-1-tuli .guide-character img { height: var(--tuli-art-height) !important; }
+#secret-1 #secret-1-narrator-figure .guide-character img { height: var(--tuli-art-height) !important; }
 .library-scene .guide-character[data-character="tuli"][data-artwork="confused"] img { height: calc(var(--guide-visible-height) / .956338) !important; }
 .library-scene .integrated-dialogue .guide-character { width: fit-content; flex: none; }
 .library-scene .integrated-dialogue .guide-characters { width: var(--owl-display-width); padding: 0; margin: 0; justify-self: center; }
@@ -32,7 +32,7 @@
 .library-scene .integrated-dialogue .guide-characters { grid-column: 1; grid-row: 1; }
 .dialogue-audio { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px 12px; direction: rtl; }
 .dialogue-audio:empty { display: none; }
-.dialogue-audio p { margin: 0; padding: 2px 6px; background: #fff1d3ed; color: var(--ink); font-size: 12px; }
+.dialogue-audio p { margin: 0; padding: 2px 6px; background: #fff1d3ed; color: var(--ink); font-size: calc(12px * var(--text-scale, 1)); }
 .dialogue-audio p:empty { display: none; }
 .dialogue-audio .narration-activate { margin: 0; }
 .speech-bubble-inner { direction: rtl; }
@@ -52,7 +52,7 @@
 #opening #cinematic-stage .is-cinematic .speech-bubble { grid-column: 2; grid-row: 1; }
 #opening #cinematic-stage .is-cinematic .dialogue-audio { grid-column: 1 / -1; grid-row: 2; }
 #secret-1 #secret-1-guide .guide-characters { width: var(--owl-display-width); }
-#secret-1 #secret-1-tuli { width: var(--tuli-display-width); flex: 0 0 auto; }
+#secret-1 #secret-1-narrator-figure { width: var(--tuli-display-width); flex: 0 0 auto; }
 @media (max-width: 700px) {
   :root { --guide-visible-height: 112px; --dialogue-bubble-width: 320px; --dialogue-character-gap: 10px; }
   #opening #cinematic-stage .integrated-dialogue.is-cinematic { grid-template-columns: 1fr 1fr; row-gap: 0; }
@@ -91,11 +91,11 @@
 #secret-1 #secret-1-guide .dialogue-anchored .speech-bubble { position: absolute; margin: 0; z-index: 2; }
 .library-scene .dialogue-anchored .dialogue-audio { position: absolute; left: 0; width: 100%; }
 .speech-bubble .speech-bubble-inner { overflow: visible; min-height: 0; }
-.speech-bubble .speech-bubble-inner > p { margin: 6px 0 0; font-size: 17px; line-height: 1.5; overflow-wrap: anywhere; }
-.speech-bubble .speech-bubble-inner > strong { font-size: 14px; line-height: 1.25; }
-.dialogue-progress { padding: 2px 8px; background: #fff1d3ed; color: var(--ink); border-radius: 4px; font-size: 12px; }
-.narration-controls .dialogue-next { width: auto; min-width: 72px; padding-inline: 12px; font-size: 16px; }
-/* During reading Tuli narrates the pages. The selection instruction resumes on close. */
+.speech-bubble .speech-bubble-inner > p { margin: 6px 0 0; font-size: calc(17px * var(--text-scale, 1)); line-height: 1.5; overflow-wrap: anywhere; }
+.speech-bubble .speech-bubble-inner > strong { font-size: calc(14px * var(--text-scale, 1)); line-height: 1.25; }
+.dialogue-progress { padding: 2px 8px; background: #fff1d3ed; color: var(--ink); border-radius: 4px; font-size: calc(12px * var(--text-scale, 1)); }
+.narration-controls .dialogue-next { width: auto; min-width: 72px; padding-inline: 12px; font-size: calc(16px * var(--text-scale, 1)); }
+/* During reading the owl narrates the pages. The selection instruction resumes on close. */
 #secret-1:not([data-book-state="closed"]) #secret-1-guide .speech-bubble,
 #secret-1:not([data-book-state="closed"]) #secret-1-guide-audio { display: none; }
 @media (max-width:700px) {

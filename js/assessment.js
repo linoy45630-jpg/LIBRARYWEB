@@ -13,7 +13,8 @@ function shelfIllustration() {
 function sequenceIllustration(index) {
   const visual = document.createElement('span'); visual.className = 'sequence-visual'; visual.setAttribute('aria-hidden', 'true');
   if (index === 1) { visual.classList.add('sequence-shelf'); visual.append(shelfIllustration()); }
-  else { const image = document.createElement('img'); image.alt = ''; image.src = index === 0 ? 'assets/כרטיס פרטי ספר מעוטר בעברית.png' : 'assets/derived/components/tuli-excited.png'; image.width = 60; image.height = 90; image.loading = 'lazy'; visual.append(image); }
+  else if (index === 0) { const image = document.createElement('img'); image.alt = ''; image.src = 'assets/כרטיס פרטי ספר מעוטר בעברית.png'; image.width = 60; image.height = 90; image.loading = 'lazy'; visual.append(image); }
+  else { visual.classList.add('sequence-letters'); visual.textContent = 'א ב ג'; }
   return visual;
 }
 
@@ -69,14 +70,14 @@ export function initAssessment({ onComplete = () => {} } = {}) {
     host.replaceChildren();
     const question = model.question, answer = model.answer;
     progress.textContent = `שאלה ${model.index + 1} מתוך 5`;
-    const heading = document.createElement('h3'); heading.id = 'current-question-title'; heading.textContent = question.prompt; heading.setAttribute('tabindex', '-1');
+    const heading = document.createElement('h3'); heading.id = 'current-question-title'; heading.className = 'visually-hidden'; heading.textContent = question.prompt; heading.setAttribute('tabindex', '-1');
     host.append(heading);
     const body = document.createElement('div'); body.className = 'assessment-question-body';
     const controls = document.createElement(question.type === 'single' ? 'fieldset' : 'div'); controls.className = 'question-controls';
     if (question.presentation === 'card') { body.classList.add('with-card'); const card = createBookCard(sampleBook); card.classList.add('assessment-context-card'); body.append(card); }
     if (question.presentation === 'shelves') controls.classList.add('shelf-options');
     if (question.presentation === 'spines') controls.classList.add('spine-options');
-    const message = document.createElement('p'); message.id = 'assessment-feedback'; message.className = 'guide-dialogue'; message.setAttribute('role', 'status'); message.setAttribute('aria-atomic', 'true');
+    const message = document.createElement('p'); message.id = 'assessment-feedback'; message.className = 'visually-hidden'; message.setAttribute('role', 'status'); message.setAttribute('aria-atomic', 'true');
     const check = document.createElement('button'); check.type = 'button'; check.className = 'asset-button'; check.textContent = 'בדיקת תשובה'; check.disabled = answer.passed;
     const next = document.createElement('button'); next.type = 'button'; next.className = 'text-link'; next.textContent = model.index === 4 ? 'לסיום' : 'לשאלה הבאה'; next.disabled = !answer.passed; next.hidden = model.index === 4 && !answer.passed;
     function drawSequence(focusAt = null) {
@@ -122,7 +123,8 @@ export function initAssessment({ onComplete = () => {} } = {}) {
     check.addEventListener('click', () => {
       const result = model.check();
       message.textContent = result === 'unanswered' ? 'יש לענות על השאלה לפני הבדיקה.' : result === 'correct' ? question.feedback : result === 'partial' ? `חלק מהשלבים במקומם. ${approved.assessmentIncorrect}` : question.hint;
-      presentDialogue('assessment', message.textContent);
+      // After a hint the owl repeats the question, which is no longer shown elsewhere.
+      presentDialogue('assessment', result === 'correct' ? message.textContent : [message.textContent, question.prompt], { reveal: true });
       if (result === 'correct') {
         check.disabled = true; next.disabled = false; next.hidden = false;
         if (question.type === 'sequence') drawSequence(); else controls.querySelectorAll('label').forEach(label => { const input = label.querySelector('input'); input.disabled = true; if (input.checked) { label.classList.add('is-correct'); label.querySelector('.choice-status').textContent = 'תשובה נכונה'; } });
