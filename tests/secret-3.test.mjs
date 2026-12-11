@@ -3,9 +3,10 @@ import { subscribeDialogue } from '../js/dialogue-events.js';
 import { readFile } from 'node:fs/promises';
 import { createTestDocument } from './dom-fixture.mjs';
 import { initSecret3 } from '../js/secret-3.js';
+import { showFoundBook } from '../js/found-book.js';
 import { compareHebrew, normalizeHebrew } from '../js/hebrew-order.js';
 import { approved } from '../js/content.js';
-import { sampleAuthors, secret3SupportCopy } from '../js/provisional-content.js';
+import { sampleAuthors, secret3SupportCopy, sampleBook } from '../js/provisional-content.js';
 
 export async function runSecret3Tests() {
   const document = createTestDocument(); globalThis.document = document; globalThis.window = { location: { hash: '' } };
@@ -45,8 +46,15 @@ export async function runSecret3Tests() {
   check('Existing books become selectable only at the final search step', () => { choices.children[0].click(); assert.equal(state(),'find-book'); assert.equal(nodes['author-instruction'].textContent,approved.secret3FindPrompt); books.querySelectorAll('button').forEach(b => assert.equal(b.disabled,false)); });
   check('Wrong existing book compares the relevant third letter with unlimited retry', () => { const wrong = books.querySelectorAll('button')[0]; for(let i=0;i<4;i++)wrong.click(); assert.equal(state(),'find-book'); assert.ok(said('כל השמות בקבוצה מתחילים בבר. בשם ברק האות השלישית היא ק׳, ובשם ברגר האות השלישית היא ג׳. נסו שוב.')); assert.equal(completionCalls,0); });
   check('Correct existing book is highlighted, not inserted or replaced', () => { target.click(); assert.equal(state(),'completed'); assert.equal(books.querySelectorAll('button').length,4); assert.ok(books.querySelectorAll('button').includes(target)); assert.equal(books.querySelectorAll('.found-book')[0],target); assert.equal(nodes['found-book-title'].textContent,'סוד הדרקון הכחול'); assert.ok(said(approved.secret3Correct)); assert.equal(completionCalls,1); });
-  check('Success: the owl alone says the closing once, with no copy below the bubble', () => { assert.deepEqual(presented.at(-1).lines.map(line => line.displayText),[approved.secret3Correct,approved.secret3ClosingOwl]); assert.ok(presented.at(-1).lines.every(line => line.character === 'owl')); assert.equal(nodes['secret-3-completion'].children.length,0); const count=presented.length; target.dispatch('click'); assert.equal(presented.length,count); assert.equal(completionCalls,1); });
+  check('Success: the owl alone says the closing once, and the found book is celebrated (no copy of the owl lines below the bubble)', () => { assert.deepEqual(presented.at(-1).lines.map(line => line.displayText),[approved.secret3Correct,approved.secret3ClosingOwl]); assert.ok(presented.at(-1).lines.every(line => line.character === 'owl')); const done=nodes['secret-3-completion'].children; assert.equal(done.length,1); assert.ok(done[0].className.includes('found-book-celebration')); assert.equal(done[0].querySelector('h2').textContent,'מצאתם את הספר!'); assert.equal(done[0].querySelector('.found-book-next').disabled,false); assert.ok(!done[0].textContent.includes(approved.secret3ClosingOwl)); const count=presented.length; target.dispatch('click'); assert.equal(presented.length,count); assert.equal(completionCalls,1); });
   check('Sorted shelf and enabled assessment navigation remain functional', () => { assert.deepEqual([...names()].sort(compareHebrew),names()); nodes['secret-3-next'].click(); assert.equal(window.location.hash,'assessment'); assert.equal(document.activeElement,nodes['assessment-title']); });
+  check('With motion, the quiz opens only after the found-book animation ends', () => {
+    let later = null; let opened = false; const host = document.createElement('div');
+    let wentOn = false; showFoundBook({ container: host, book: sampleBook, windowRef: { matchMedia: () => ({ matches: false }) }, schedule: fn => { later = fn; }, onDone: () => { opened = true; }, onNext: () => { wentOn = true; } });
+    const go = host.children[0].querySelector('.found-book-next'); assert.equal(opened, false); assert.equal(go.disabled, true); go.click(); assert.equal(wentOn, false); assert.ok(host.children[0].className.includes('is-playing'));
+    later(); assert.equal(opened, true); assert.equal(go.disabled, false); go.click(); assert.equal(wentOn, true); assert.ok(host.children[0].className.includes('is-done'));
+    const still = document.createElement('div'); let now = false; showFoundBook({ container: still, book: sampleBook, windowRef: { matchMedia: () => ({ matches: true }) }, onDone: () => { now = true; } }); assert.equal(now, true);
+  });
   const source = await readFile(new URL('../js/secret-3.js',import.meta.url),'utf8');
   check('Old gap and insertion interaction is removed', () => { assert.equal(source.includes('insertionGaps'),false); assert.equal(source.includes('insertion-gap'),false); assert.equal(books.querySelectorAll('.insertion-gap').length,0); });
   const spec=await readFile(new URL('../docs/inspection/revised-spec-2026-11-09.txt',import.meta.url),'utf8')+await readFile(new URL('../docs/inspection/owl-only-revision-2026-12-11.txt',import.meta.url),'utf8');

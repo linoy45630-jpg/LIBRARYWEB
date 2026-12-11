@@ -137,6 +137,9 @@
       <file href="assets/audio/secret3-card-first-name.mp3"/>
       <file href="assets/audio/secret3-card-genre.mp3"/>
       <file href="assets/audio/secret3-card-title.mp3"/>
+      <file href="js/found-book.js"/>
+      <file href="css/found-book.css"/>
+      <file href="assets/derived/components/blue-dragon-cover.svg"/>
     </resource>
   </resources>
 </manifest>

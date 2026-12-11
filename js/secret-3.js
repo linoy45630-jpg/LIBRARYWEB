@@ -2,6 +2,7 @@ import { presentDialogue } from './dialogue-events.js';
 import { approved } from './content.js';
 import { sampleBook, sampleAuthors, secret3SupportCopy } from './provisional-content.js';
 import { createBookCard } from './components.js';
+import { showFoundBook } from './found-book.js';
 import { HEBREW_ALPHABET, compareHebrew, normalizeHebrew } from './hebrew-order.js';
 
 export function initSecret3({ onComplete = () => {} } = {}) {
@@ -49,8 +50,13 @@ export function initSecret3({ onComplete = () => {} } = {}) {
       instruction.textContent = sampleBook.title;
       elements.forEach(item => { item.button.disabled = false; item.button.setAttribute('aria-disabled', 'true'); });
       button.classList.add('found-book'); button.setAttribute('aria-pressed', 'true');
-      get('found-book-title').textContent = author.title; get('found-book-title').hidden = false;
-      next.disabled = false; live.textContent = (++announcements) + '. ' + approved.secret3Correct; presentDialogue('secret-3', [approved.secret3Correct, approved.secret3ClosingOwl], { reveal: true }); onComplete();
+      // The title now appears on the celebrated book's cover, so the plain title box stays hidden.
+      get('found-book-title').textContent = author.title;
+      live.textContent = (++announcements) + '. ' + approved.secret3Correct; presentDialogue('secret-3', [approved.secret3Correct, approved.secret3ClosingOwl]);
+      // The found book is celebrated first; the quiz opens only when the animation ends.
+      const celebration = showFoundBook({ container: completion, book: sampleBook, nextLabel: next.textContent.trim(),
+        onDone: () => { next.disabled = false; onComplete(); },
+        onNext: () => { celebration?.close(); next.click(); } });
     });
   });
   function draw() {

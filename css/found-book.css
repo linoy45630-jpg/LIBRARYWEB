@@ -1,0 +1,103 @@
+/* Secret 3: the found book leaves the shelf, turns to show its cover, and sparkles. */
+.found-book-celebration {
+  margin: 18px auto 8px; padding: 14px 12px 18px; max-width: 520px; text-align: center;
+  border-radius: 16px; background: radial-gradient(ellipse at 50% 45%, #fff6d8 0%, #f6e2a8cc 45%, #f5ebd600 75%);
+}
+.found-book-celebration .found-book-heading { margin: 0 0 4px; text-align: center; color: var(--teal-deep, #0b3336); font-size: calc(26px * var(--text-scale, 1)); }
+.found-book-celebration .found-book-caption { margin: 6px 0 0; text-align: center; font-size: calc(17px * var(--text-scale, 1)); color: #4a3a28; }
+
+.found-book-stage { position: relative; height: 330px; perspective: 900px; display: grid; place-items: center; }
+.found-book-glow {
+  position: absolute; width: 280px; height: 280px; border-radius: 50%;
+  background: radial-gradient(circle, #ffe9a8 0%, #ffe9a800 70%); opacity: .8;
+}
+.found-book-volume { position: relative; width: 196px; aspect-ratio: 300 / 420; transform-style: preserve-3d; }
+.found-book-cover {
+  position: absolute; inset: 0; border-radius: 10px; overflow: hidden; backface-visibility: hidden;
+  box-shadow: 0 14px 28px #0b1f3f66, inset 0 0 0 1px #ffffff22;
+}
+.found-book-cover img { width: 100%; height: 100%; display: block; }
+.found-book-cover-title {
+  position: absolute; inset-inline: 14px; top: 22px; color: #ffe08a; font-weight: 800; line-height: 1.15;
+  font-size: calc(21px * var(--text-scale, 1)); text-shadow: 0 2px 4px #0b1f3f;
+}
+.found-book-cover-author {
+  position: absolute; inset-inline: 14px; bottom: 20px; color: #fff3cf; font-weight: 700;
+  font-size: calc(14px * var(--text-scale, 1)); text-shadow: 0 1px 3px #0b1f3f;
+}
+/* Pages peek out on the open side; the spine sits on the right, as in a Hebrew book. */
+.found-book-pages {
+  position: absolute; top: 6px; bottom: 6px; left: -7px; right: 8px; border-radius: 6px;
+  background: repeating-linear-gradient(90deg, #fffaf0 0 2px, #eadfc8 2px 3px); box-shadow: 0 8px 18px #0b1f3f44;
+}
+.found-book-spine {
+  position: absolute; top: 0; bottom: 0; right: -10px; width: 14px; border-radius: 0 6px 6px 0;
+  background: linear-gradient(90deg, #0f2a5c, #2f6fb8 60%, #0f2a5c);
+}
+.found-book-sparkles { position: absolute; inset: 0; pointer-events: none; }
+.found-book-sparkles span {
+  position: absolute; left: 50%; top: 50%; width: 20px; height: 20px; margin: -10px 0 0 -10px; opacity: 0;
+  background: #f2c94c; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+}
+.found-book-sparkles span:nth-child(3n) { background: #7fd3ff; }
+.found-book-sparkles span:nth-child(3n+1) { background: #ff9fb3; width: 14px; height: 14px; }
+
+.found-book-celebration.is-playing .found-book-volume { animation: found-book-rise 2.2s cubic-bezier(.2, .8, .25, 1) both; }
+.found-book-celebration.is-playing .found-book-glow { animation: found-book-glow 2.8s ease-out both; }
+.found-book-celebration.is-playing .found-book-sparkles span { animation: found-book-sparkle 1.4s ease-out 1.4s both; }
+.found-book-celebration.is-playing .found-book-caption,
+.found-book-celebration.is-playing .found-book-heading { animation: found-book-text .6s ease-out 1.7s both; }
+.found-book-celebration.is-done .found-book-volume { animation: found-book-float 3.2s ease-in-out infinite; }
+
+@keyframes found-book-rise {
+  0%   { transform: translateY(150px) scale(.3) rotateY(-82deg); opacity: 0; }
+  25%  { transform: translateY(0) scale(.75) rotateY(-78deg); opacity: 1; }
+  62%  { transform: translateY(-6px) scale(1.08) rotateY(4deg); }
+  80%  { transform: translateY(0) scale(.98) rotateY(-2deg); }
+  100% { transform: translateY(0) scale(1) rotateY(0); }
+}
+@keyframes found-book-glow { 0%, 45% { transform: scale(.4); opacity: 0; } 70% { transform: scale(1.15); opacity: 1; } 100% { transform: scale(1); opacity: .8; } }
+@keyframes found-book-sparkle {
+  0%   { opacity: 0; transform: rotate(calc(var(--i) * 30deg)) translateY(-40px) scale(.4); }
+  30%  { opacity: 1; }
+  70%  { opacity: 1; }
+  100% { opacity: 0; transform: rotate(calc(var(--i) * 30deg)) translateY(-170px) scale(1.2); }
+}
+@keyframes found-book-text { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes found-book-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .found-book-celebration .found-book-volume, .found-book-celebration .found-book-glow,
+  .found-book-celebration .found-book-sparkles span, .found-book-celebration .found-book-heading,
+  .found-book-celebration .found-book-caption { animation: none !important; }
+}
+@media (max-width: 560px) {
+  .found-book-stage { height: 280px; }
+  .found-book-volume { width: 160px; }
+}
+
+/* Full-screen pop-up around the celebration. */
+.found-book-dialog {
+  width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0;
+  background: radial-gradient(ellipse at 50% 42%, #fff6d8 0%, #f6e2a8 38%, #1d5a5a 78%, #0b3336 100%);
+  display: grid; place-items: center; overflow: auto;
+}
+.found-book-dialog::backdrop { background: #0b3336; }
+.found-book-dialog .found-book-celebration { margin: 0 auto; padding: 24px 16px 32px; max-width: 640px; background: none; }
+.found-book-dialog .found-book-celebration .found-book-heading { font-size: calc(clamp(28px, 4vw, 40px) * var(--text-scale, 1)); color: #0b3336; }
+.found-book-dialog .found-book-stage { height: min(52vh, 460px); }
+.found-book-dialog .found-book-volume { width: min(250px, 46vw, 30vh); }
+.found-book-dialog .found-book-glow { width: min(420px, 80vw); height: min(420px, 80vw); }
+.found-book-dialog .found-book-celebration .found-book-caption { font-size: calc(19px * var(--text-scale, 1)); color: #2b2117; }
+.found-book-next { display: block; margin: 18px auto 0; min-width: 240px; white-space: nowrap; padding-inline: 28px; min-height: 52px; font-size: calc(19px * var(--text-scale, 1)); }
+.found-book-next:disabled { opacity: .45; cursor: not-allowed; }
+.found-book-celebration.is-done .found-book-next { animation: found-book-text .4s ease-out both; }
+.found-book-close {
+  position: fixed; top: 14px; inset-inline-end: 14px; z-index: 1; width: 48px; height: 48px; border-radius: 50%;
+  border: 2px solid #e8c15a; background: #0b3336; color: #fff6d8; font-size: 28px; line-height: 1; cursor: pointer;
+}
+.found-book-close:focus-visible, .found-book-next:focus-visible { outline: 3px solid #96511d; outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .found-book-celebration .found-book-next { animation: none !important; } }
+@media (max-width: 420px) { .found-book-next { white-space: normal; } }
+/* The quiz button sizes itself to its label (the shared button style has a fixed width). */
+.found-book-celebration .found-book-next { width: auto; max-width: min(92vw, 560px); height: auto; line-height: 1.3; }
