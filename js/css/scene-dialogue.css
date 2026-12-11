@@ -1,0 +1,105 @@
+/* Artwork alpha >32: visible heights 493/503, 675/710 and 679/710.
+   One perceived height, with transparent padding compensated per illustration. */
+:root {
+  --guide-visible-height: clamp(160px, 20svh, 220px);
+  --owl-art-height: calc(var(--guide-visible-height) / .980119);
+  --tuli-art-height: calc(var(--guide-visible-height) / .950704);
+  --owl-display-width: calc(var(--owl-art-height) * .974155);
+  --tuli-display-width: calc(var(--tuli-art-height) * .608451);
+  --dialogue-bubble-width: clamp(300px, 30vw, 420px);
+  --dialogue-character-gap: 16px;
+  --dialogue-tail-gap: 80px;
+}
+.library-scene .integrated-dialogue .guide-character img,
+#secret-1 #secret-1-guide .guide-character img,
+#secret-1 #secret-1-narrator-figure img {
+  display: block; width: auto !important; height: var(--owl-art-height) !important;
+  max-height: none !important; max-width: none !important; object-fit: contain;
+}
+.library-scene .guide-character[data-character="tuli"] img,
+#secret-1 #secret-1-guide .guide-character[data-character="tuli"] img,
+#secret-1 #secret-1-narrator-figure .guide-character img { height: var(--tuli-art-height) !important; }
+.library-scene .guide-character[data-character="tuli"][data-artwork="confused"] img { height: calc(var(--guide-visible-height) / .956338) !important; }
+.library-scene .integrated-dialogue .guide-character { width: fit-content; flex: none; }
+.library-scene .integrated-dialogue .guide-characters { width: var(--owl-display-width); padding: 0; margin: 0; justify-self: center; }
+.library-scene > .integrated-dialogue,
+#secret-1 #secret-1-guide .integrated-dialogue {
+  width: min(100%, calc(var(--owl-display-width) + var(--dialogue-character-gap) + var(--dialogue-bubble-width)));
+  max-width: 100%; grid-template-columns: var(--owl-display-width) minmax(0, 1fr);
+  column-gap: var(--dialogue-character-gap); row-gap: 8px; align-items: end;
+}
+.library-scene .integrated-dialogue .speech-bubble { grid-column: 2; grid-row: 1; width: 100%; }
+.library-scene .integrated-dialogue .guide-characters { grid-column: 1; grid-row: 1; }
+.dialogue-audio { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px 12px; direction: rtl; }
+.dialogue-audio:empty { display: none; }
+.dialogue-audio p { margin: 0; padding: 2px 6px; background: #fff1d3ed; color: var(--ink); font-size: calc(12px * var(--text-scale, 1)); }
+.dialogue-audio p:empty { display: none; }
+.dialogue-audio .narration-activate { margin: 0; }
+.speech-bubble-inner { direction: rtl; }
+.integrated-dialogue[data-speaker="tuli"]:not(.is-cinematic) { direction: ltr; }
+.integrated-dialogue[data-speaker="tuli"] .speech-bubble-art { transform: scaleX(-1); }
+.integrated-dialogue[data-speaker="tuli"] .speech-bubble-inner { left: 9%; right: 8%; }
+/* Physical grid, deliberately independent of RTL document direction. */
+#opening #cinematic-stage .integrated-dialogue.is-cinematic {
+  display: grid; direction: ltr; width: min(100%, 1100px); max-width: 100%; margin: 0 auto;
+  grid-template-columns: minmax(var(--tuli-display-width), 1fr) minmax(0, var(--dialogue-bubble-width)) minmax(var(--owl-display-width), 1fr);
+  gap: 12px var(--dialogue-character-gap); align-items: end;
+}
+#opening #cinematic-stage .is-cinematic .guide-characters { display: contents; }
+#opening #cinematic-stage .is-cinematic .guide-character { display: block; opacity: 1; grid-row: 1; margin: 0; }
+#opening #cinematic-stage .is-cinematic [data-character="tuli"] { grid-column: 1; justify-self: end; }
+#opening #cinematic-stage .is-cinematic [data-character="owl"] { grid-column: 3; justify-self: start; }
+#opening #cinematic-stage .is-cinematic .speech-bubble { grid-column: 2; grid-row: 1; }
+#opening #cinematic-stage .is-cinematic .dialogue-audio { grid-column: 1 / -1; grid-row: 2; }
+#secret-1 #secret-1-guide .guide-characters { width: var(--owl-display-width); }
+#secret-1 #secret-1-narrator-figure { width: var(--tuli-display-width); flex: 0 0 auto; }
+@media (max-width: 700px) {
+  :root { --guide-visible-height: 112px; --dialogue-bubble-width: 320px; --dialogue-character-gap: 10px; }
+  #opening #cinematic-stage .integrated-dialogue.is-cinematic { grid-template-columns: 1fr 1fr; row-gap: 0; }
+  #opening #cinematic-stage .is-cinematic .speech-bubble { grid-column: 1 / -1; grid-row: 1; width: min(100%, var(--dialogue-bubble-width)); justify-self: center; }
+  #opening #cinematic-stage .is-cinematic [data-character="tuli"] { grid-column: 1; grid-row: 2; justify-self: start; }
+  #opening #cinematic-stage .is-cinematic [data-character="owl"] { grid-column: 2; grid-row: 2; justify-self: end; }
+  #opening #cinematic-stage .is-cinematic .dialogue-audio { grid-row: 3; }
+  .library-scene > .integrated-dialogue, #secret-1 #secret-1-guide .integrated-dialogue { grid-template-columns: 1fr; justify-items: end; }
+  .library-scene .integrated-dialogue .speech-bubble { grid-column: 1; grid-row: 1; max-width: var(--dialogue-bubble-width); }
+  .library-scene .integrated-dialogue .guide-characters { grid-column: 1; grid-row: 2; justify-self: start; }
+}
+@media (prefers-reduced-motion: reduce) { .guide-character { animation: none !important; transform: none !important; } }
+
+/* The opening contains only the owl. Keep DOM, reading and visual direction RTL. */
+#opening #cinematic-stage .integrated-dialogue.is-cinematic { direction: rtl; display: block; }
+#opening #cinematic-stage .integrated-dialogue.is-cinematic .guide-characters { position: absolute; inset: 0; display: block; width: 100% !important; max-width: none; }
+#opening #cinematic-stage .is-cinematic [data-character="owl"] { right: var(--edge) !important; left: auto !important; }
+
+/* Shared source-coordinate mouth and tail anchoring; geometry is resolved by dialogue-layout.js. */
+#opening { --guide-visible-height: clamp(211px, 26.4svh, 284px); }
+.library-scene {
+  --owl-art-height: calc(var(--guide-visible-height) / .980119);
+  --tuli-art-height: calc(var(--guide-visible-height) / .950704);
+  --owl-display-width: calc(var(--owl-art-height) * .974155);
+  --tuli-display-width: calc(var(--tuli-art-height) * .608451);
+}
+.library-scene .integrated-dialogue.dialogue-anchored,
+#secret-1 #secret-1-guide .integrated-dialogue.dialogue-anchored,
+#opening #cinematic-stage .integrated-dialogue.dialogue-anchored {
+  position: relative; display: block; min-width: 0; margin-block: 0; isolation: isolate;
+}
+.library-scene .dialogue-anchored .guide-characters,
+#secret-1 #secret-1-guide .dialogue-anchored .guide-characters { display: contents; }
+.library-scene .dialogue-anchored .guide-character { position: absolute; margin: 0; z-index: 3; }
+.library-scene .dialogue-anchored .speech-bubble,
+#secret-1 #secret-1-guide .dialogue-anchored .speech-bubble { position: absolute; margin: 0; z-index: 2; }
+.library-scene .dialogue-anchored .dialogue-audio { position: absolute; left: 0; width: 100%; }
+.speech-bubble .speech-bubble-inner { overflow: visible; min-height: 0; }
+.speech-bubble .speech-bubble-inner > p { margin: 6px 0 0; font-size: calc(17px * var(--text-scale, 1)); line-height: 1.5; overflow-wrap: anywhere; }
+.speech-bubble .speech-bubble-inner > strong { font-size: calc(14px * var(--text-scale, 1)); line-height: 1.25; }
+.dialogue-progress { padding: 2px 8px; background: #fff1d3ed; color: var(--ink); border-radius: 4px; font-size: calc(12px * var(--text-scale, 1)); }
+.narration-controls .dialogue-next { width: auto; min-width: 72px; padding-inline: 12px; font-size: calc(16px * var(--text-scale, 1)); }
+/* During reading the owl narrates the pages. The selection instruction resumes on close. */
+#secret-1:not([data-book-state="closed"]) #secret-1-guide .speech-bubble,
+#secret-1:not([data-book-state="closed"]) #secret-1-guide-audio { display: none; }
+@media (max-width:700px) {
+  :root { --dialogue-tail-gap: 24px; }
+  #opening { --guide-visible-height: 100px; }
+  :root { --guide-visible-height: 96px; }
+}
