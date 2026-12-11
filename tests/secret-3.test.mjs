@@ -5,7 +5,7 @@ import { createTestDocument } from './dom-fixture.mjs';
 import { initSecret3 } from '../js/secret-3.js';
 import { compareHebrew, normalizeHebrew } from '../js/hebrew-order.js';
 import { approved } from '../js/content.js';
-import { sampleAuthors } from '../js/provisional-content.js';
+import { sampleAuthors, secret3SupportCopy } from '../js/provisional-content.js';
 
 export async function runSecret3Tests() {
   const document = createTestDocument(); globalThis.document = document; globalThis.window = { location: { hash: '' } };
@@ -31,6 +31,11 @@ export async function runSecret3Tests() {
   });
   check('Surname is required before either groups or books can advance', () => {
     assert.equal(state(),'surname'); assert.ok(nodes['secret-3-shelf'].hidden); target.dispatch('click'); assert.equal(state(),'surname'); assert.equal(choices.children.length,0);
+  });
+  check('The card does not give away the surname: four equal choices, and the others only give a hint', () => {
+    const options = section.querySelectorAll('.card-choice'); assert.deepEqual(options.map(o => o.dataset.part), ['title','first-name','surname','genre']);
+    assert.ok(options.every(o => o.tagName === 'button' && o.getAttribute('aria-pressed') === 'false' && !o.getAttribute('aria-label')));
+    for (const part of ['title','first-name','genre']) { options.find(o => o.dataset.part === part).click(); assert.equal(state(),'surname'); assert.ok(nodes['secret-3-shelf'].hidden); assert.ok(said(secret3SupportCopy.surnameHints[part])); }
   });
   check('Surname click shows the original shelf and highlights first letter', () => { surname.click(); assert.equal(state(),'first-letter'); assert.equal(nodes['secret-3-shelf'].hidden,false); assert.equal(text(surname.querySelector('mark')),'ב'); assert.ok(said(approved.secret3SurnameCorrect)); });
   check('Repeated first-letter errors do not advance', () => { for (const i of [0,2,0]) choices.children[i].click(); assert.equal(state(),'first-letter'); assert.equal(names().length,6); });

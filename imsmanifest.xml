@@ -134,6 +134,9 @@
       <file href="assets/audio/secret3-second-correct.mp3"/>
       <file href="assets/audio/secret3-second-hint.mp3"/>
       <file href="assets/audio/secret3-third-prompt.mp3"/>
+      <file href="assets/audio/secret3-card-first-name.mp3"/>
+      <file href="assets/audio/secret3-card-genre.mp3"/>
+      <file href="assets/audio/secret3-card-title.mp3"/>
     </resource>
   </resources>
 </manifest>

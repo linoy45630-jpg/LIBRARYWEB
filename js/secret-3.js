@@ -99,10 +99,21 @@ export function initSecret3({ onComplete = () => {} } = {}) {
   }
   section.dataset.searchState = state; instruction.textContent = approved.secret3SurnamePrompt;
   draw(); // Target is present from initialization, not added on success.
-  surname.setAttribute('aria-pressed', 'false'); surname.setAttribute('aria-controls', 'secret-3-shelf');
+  // All values on the card are equal choices; only the surname moves the search on.
+  const cardChoices = [...cardSlot.querySelectorAll('.card-choice')];
+  cardChoices.forEach(option => {
+    option.setAttribute('aria-pressed', 'false');
+    if (option === surname) return;
+    option.addEventListener('click', () => {
+      if (state !== 'surname') return;
+      announce(secret3SupportCopy.surnameHints[option.dataset.part] || approved.secret3SurnamePrompt);
+    });
+  });
+  surname.setAttribute('aria-controls', 'secret-3-shelf');
   surname.addEventListener('click', () => {
     if (state !== 'surname') return;
-    surname.classList.add('surname-selected'); surname.setAttribute('aria-pressed', 'true'); surname.setAttribute('aria-disabled', 'true');
+    surname.classList.add('surname-selected'); surname.setAttribute('aria-pressed', 'true');
+    cardChoices.forEach(option => option.setAttribute('aria-disabled', 'true'));
     shelf.hidden = false; firstLetter(); announce(approved.secret3SurnameCorrect);
   });
   next.addEventListener('click', () => {

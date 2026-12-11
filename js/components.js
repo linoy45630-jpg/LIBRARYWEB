@@ -1,4 +1,6 @@
 // Values remain real HTML; the approved image supplies the printed labels.
+// interactiveSurname: every value on the card becomes an equal choice, so the card
+// does not reveal which one is the surname.
 export function createBookCard(book, { highlight = null, interactiveSurname = false } = {}) {
   const figure = document.createElement('figure');
   figure.className = 'book-card-wrapper';
@@ -14,13 +16,19 @@ export function createBookCard(book, { highlight = null, interactiveSurname = fa
     const term = document.createElement('dt'); term.className = 'visually-hidden'; term.textContent = label;
     const entry = document.createElement('dd'); entry.className = `book-field book-field-${key}`; entry.dataset.field = key;
     if (highlight === key) entry.classList.add('field-highlight');
+    const choice = (text, part, className = '') => {
+      const node = document.createElement('button'); node.type = 'button'; node.className = `card-choice ${className}`.trim();
+      node.dataset.part = part; node.textContent = text; return node;
+    };
     if (key === 'author') {
-      entry.append(document.createTextNode(`${book.firstName} `));
-      const surname = document.createElement(interactiveSurname ? 'button' : 'span');
-      surname.className = 'author-surname'; surname.textContent = book.surname;
-      if (interactiveSurname) { surname.type = 'button'; surname.setAttribute('aria-label', `שם המשפחה ${book.surname}`); }
-      entry.append(surname);
-    } else entry.textContent = value;
+      if (interactiveSurname) entry.append(choice(book.firstName, 'first-name'), document.createTextNode(' '), choice(book.surname, 'surname', 'author-surname'));
+      else {
+        entry.append(document.createTextNode(`${book.firstName} `));
+        const surname = document.createElement('span'); surname.className = 'author-surname'; surname.textContent = book.surname;
+        entry.append(surname);
+      }
+    } else if (interactiveSurname && key !== 'year') entry.append(choice(value, key));
+    else entry.textContent = value;
     list.append(term, entry);
   });
   card.append(list);

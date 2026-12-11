@@ -21,6 +21,12 @@ export const secret3SupportCopy = {
   thirdPrompt: 'בברגר האות השלישית היא ג, בברוך ו, בברמן מ ובברק ק. היעזרו באלף־בית ולחצו להמשך החיפוש.',
   continueSearch: 'ממשיכים לחפש',
   firstHint: 'השוו את האות הראשונה בכרטיס לתחילת שמות המשפחה בקבוצות.',
-  secondHint: 'השוו את האות השנייה בכרטיס לאות השנייה בכל אפשרות.'
+  secondHint: 'השוו את האות השנייה בכרטיס לאות השנייה בכל אפשרות.',
+  // Hints when a different value on the card is chosen instead of the surname.
+  surnameHints: {
+    title: 'זה שם הספר. חפשו את שם המשפחה של הסופרת, בשורה שם המחבר.',
+    'first-name': 'נועה הוא השם הפרטי של הסופרת. שם המשפחה מופיע מיד אחריו.',
+    genre: 'זה הז׳אנר של הספר. חפשו את שם המשפחה של הסופרת, בשורה שם המחבר.'
+  }
 };
 // Working assessment questions are maintained in assessment-content.js.

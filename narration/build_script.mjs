@@ -21,6 +21,7 @@ add('secret3-second-correct', secret3SupportCopy.secondCorrect);
 add('secret3-third-prompt', secret3SupportCopy.thirdPrompt);
 add('secret3-first-hint', secret3SupportCopy.firstHint);
 add('secret3-second-hint', secret3SupportCopy.secondHint);
+for (const [part, hint] of Object.entries(secret3SupportCopy.surnameHints)) add(`secret3-card-${part}`, hint);
 // Hints built in secret-3.js when a learner picks a wrong book on the final step.
 for (const [surname, letter] of [['ברגר', 'ג'], ['ברוך', 'ו'], ['ברמן', 'מ']])
   add(`secret3-compare-${surname}`, `כל השמות בקבוצה מתחילים בבר. בשם ${sampleBook.surname} האות השלישית היא ק׳, ובשם ${surname} האות השלישית היא ${letter}׳. נסו שוב.`);
