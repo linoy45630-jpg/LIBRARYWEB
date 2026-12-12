@@ -13,6 +13,15 @@ export function initDialogueLayout({panel,body,audioTray,copy,inner,name,onResiz
   function refresh() {
     if(!panel.offsetWidth)return;
     const cinematic=panel.className.split(/\s+/).includes('is-cinematic'), requestedSpeaker=panel.dataset.speaker||'owl';
+    if(!cinematic){
+      panel.classList.add('dialogue-flow');
+      panel.style.removeProperty('height'); panel.style.removeProperty('--dialogue-mouth-line');
+      body.style.removeProperty('width'); body.style.removeProperty('left'); body.style.removeProperty('top');
+      audioTray.style.removeProperty('top');
+      panel.querySelectorAll('.guide-character').forEach(figure=>{figure.style.removeProperty('left');figure.style.removeProperty('top');});
+      return;
+    }
+    panel.classList.remove('dialogue-flow');
     const width=panel.clientWidth, figures=[...panel.querySelectorAll('.guide-character')];
     const sizes=figures.map(figure=>{
       const image=figure.querySelector('img'), meta=characterAnchors[figure.dataset.artwork==='confused'?'confused':figure.dataset.character];
@@ -31,9 +40,10 @@ export function initDialogueLayout({panel,body,audioTray,copy,inner,name,onResiz
     const cssMaximum=parseFloat(windowRef.getComputedStyle(body).maxWidth);
     bubbleWidth=Math.max(150,Math.min(bubbleWidth,Number.isFinite(cssMaximum)?cssMaximum:Infinity));
     if((cinematic&&width<620)||narrow)bodyX=speaker==='tuli'?width-bubbleWidth:0;
-    const bubbleHeight=bubbleWidth*bubbleAnchor.height/bubbleAnchor.width;
-    const mouthLine=bubbleHeight*bubbleAnchor.tailY/bubbleAnchor.height;
     body.style.width=bubbleWidth+'px';body.style.left=bodyX+'px';body.style.top='0px';
+    const adaptiveBubble=windowRef.getComputedStyle(body).aspectRatio==='auto';
+    const bubbleHeight=adaptiveBubble?Math.max(body.offsetHeight,body.scrollHeight):bubbleWidth*bubbleAnchor.height/bubbleAnchor.width;
+    const mouthLine=adaptiveBubble?bubbleHeight*.9:bubbleHeight*bubbleAnchor.tailY/bubbleAnchor.height;
     panel.style.setProperty('--dialogue-mouth-line',mouthLine+'px');
     let bottom=bubbleHeight; const positions=new Map();
     for(const item of sizes){

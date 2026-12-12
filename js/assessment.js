@@ -70,16 +70,16 @@ export function initAssessment({ onComplete = () => {} } = {}) {
     host.replaceChildren();
     const question = model.question, answer = model.answer;
     progress.textContent = `שאלה ${model.index + 1} מתוך 5`;
-    const heading = document.createElement('h3'); heading.id = 'current-question-title'; heading.className = 'visually-hidden'; heading.textContent = question.prompt; heading.setAttribute('tabindex', '-1');
+    const heading = document.createElement('h3'); heading.id = 'current-question-title'; heading.className = 'assessment-question-title'; heading.textContent = question.prompt; heading.setAttribute('tabindex', '-1');
     host.append(heading);
     const body = document.createElement('div'); body.className = 'assessment-question-body';
     const controls = document.createElement(question.type === 'single' ? 'fieldset' : 'div'); controls.className = 'question-controls';
     if (question.presentation === 'card') { body.classList.add('with-card'); const card = createBookCard(sampleBook); card.classList.add('assessment-context-card'); body.append(card); }
     if (question.presentation === 'shelves') controls.classList.add('shelf-options');
     if (question.presentation === 'spines') controls.classList.add('spine-options');
-    const message = document.createElement('p'); message.id = 'assessment-feedback'; message.className = 'visually-hidden'; message.setAttribute('role', 'status'); message.setAttribute('aria-atomic', 'true');
-    const check = document.createElement('button'); check.type = 'button'; check.className = 'asset-button'; check.textContent = 'בדיקת תשובה'; check.disabled = answer.passed;
-    const next = document.createElement('button'); next.type = 'button'; next.className = 'text-link'; next.textContent = model.index === 4 ? 'לסיום' : 'לשאלה הבאה'; next.disabled = !answer.passed; next.hidden = model.index === 4 && !answer.passed;
+    const message = document.createElement('p'); message.id = 'assessment-feedback'; message.className = 'activity-feedback'; message.hidden = true; message.setAttribute('role', 'status'); message.setAttribute('aria-atomic', 'true');
+    const check = document.createElement('button'); check.type = 'button'; check.className = 'asset-button assessment-check'; check.textContent = 'בדיקת תשובה'; check.disabled = answer.passed;
+    const next = document.createElement('button'); next.type = 'button'; next.className = 'text-link assessment-next'; next.textContent = model.index === 4 ? 'לסיום' : 'לשאלה הבאה'; next.disabled = !answer.passed; next.hidden = model.index === 4 && !answer.passed;
     function drawSequence(focusAt = null) {
       controls.replaceChildren();
       const hint = document.createElement('p'); hint.className = 'stage-note'; hint.textContent = 'אפשר לגרור את הכרטיסים, להשתמש בחצים או לבחור מיקום לכל שלב.';
@@ -89,7 +89,7 @@ export function initAssessment({ onComplete = () => {} } = {}) {
         const text = document.createElement('span'); text.className = 'sequence-text'; text.textContent = question.steps[value]; row.append(text);
         row.append(sequenceIllustration(value));
         const actions = document.createElement('div'); actions.className = 'sequence-actions';
-        const move = (to) => { if (model.move(position, to)) { message.textContent = ''; drawSequence(to); } };
+        const move = (to) => { if (model.move(position, to)) { message.textContent = ''; message.hidden = true; drawSequence(to); } };
         [['למעלה', position - 1], ['למטה', position + 1]].forEach(([label, destination]) => {
           const button = document.createElement('button'); button.type = 'button'; button.textContent = label; button.disabled = answer.passed || destination < 0 || destination > 2;
           button.setAttribute('aria-label', `${label}: ${question.steps[value]}`); button.addEventListener('click', () => move(destination)); actions.append(button);
@@ -112,7 +112,7 @@ export function initAssessment({ onComplete = () => {} } = {}) {
       question.options.forEach((option, index) => {
         const label = document.createElement('label'); label.className = 'single-option';
         const radio = document.createElement('input'); radio.type = 'radio'; radio.name = question.id; radio.value = String(index); radio.checked = answer.selected === index; radio.disabled = answer.passed;
-        radio.addEventListener('change', () => { if (radio.checked && model.select(index)) { message.textContent = ''; controls.querySelectorAll('label').forEach(item => { item.classList.toggle('is-selected', false); item.classList.toggle('is-incorrect', false); }); label.classList.add('is-selected'); } });
+        radio.addEventListener('change', () => { if (radio.checked && model.select(index)) { message.textContent = ''; message.hidden = true; controls.querySelectorAll('label').forEach(item => { item.classList.toggle('is-selected', false); item.classList.toggle('is-incorrect', false); }); label.classList.add('is-selected'); } });
         const text = document.createElement('span'); text.textContent = option; label.classList.toggle('is-selected', radio.checked); label.classList.toggle('is-correct', answer.passed && radio.checked);
         if (question.presentation === 'shelves') { label.classList.add('genre-shelf'); text.className = 'shelf-sign'; label.append(radio, text, shelfIllustration()); }
         else { if (question.presentation === 'spines') label.classList.add('assessment-book-spine'); label.append(radio, text); }
@@ -123,6 +123,7 @@ export function initAssessment({ onComplete = () => {} } = {}) {
     check.addEventListener('click', () => {
       const result = model.check();
       message.textContent = result === 'unanswered' ? 'יש לענות על השאלה לפני הבדיקה.' : result === 'correct' ? question.feedback : result === 'partial' ? `חלק מהשלבים במקומם. ${approved.assessmentIncorrect}` : question.hint;
+      message.hidden = false;
       // After a hint the owl repeats the question, which is no longer shown elsewhere.
       presentDialogue('assessment', result === 'correct' ? message.textContent : [message.textContent, question.prompt], { reveal: true });
       if (result === 'correct') {

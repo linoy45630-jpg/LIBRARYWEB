@@ -124,7 +124,7 @@
 .parent-path .parent-feedback[data-correct="false"] { background: #f7e2d8; color: #742e23; }
 
 @media (max-width: 991px) {
-  .parent-path-entry { grid-column: 1 / -1; align-self: start; }
+  .parent-path-entry { grid-column: auto; align-self: stretch; }
 }
 
 @media (max-width: 720px) {

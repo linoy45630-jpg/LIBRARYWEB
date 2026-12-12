@@ -31,8 +31,8 @@
       <a class="brand" href="#opening" aria-label="בין השורות — לפתיחה"><img class="brand-logo" src="assets/derived/components/owl-welcome.png" alt=""><span class="brand-copy"><strong>בין השורות</strong><span>הספרייה העירונית לילדים</span></span></a>
       <p class="learner-context"><span>שלום, <strong id="learner-name">לומדת או לומד יקרים</strong></span><span id="lms-status" role="status" aria-live="polite">בודקים חיבור למערכת הלמידה.</span></p>
       <div class="header-tools" role="group" aria-label="כלים">
-        <button type="button" class="header-tool" id="glossary-entry" aria-haspopup="dialog" aria-controls="glossary">מילון מושגים</button>
         <button type="button" class="header-tool" id="text-size-toggle" aria-pressed="false"><span aria-hidden="true">א+</span> הגדלת טקסט</button>
+        <button type="button" class="header-tool" id="glossary-entry" aria-haspopup="dialog" aria-controls="glossary">מילון מושגים</button>
         <button type="button" class="header-tool parent-path-entry" id="parent-path-entry" aria-haspopup="dialog" aria-controls="parent-path">ליווי הורים</button>
       </div>
       <nav aria-label="התקדמות ביחידת הלמידה">
@@ -55,7 +55,6 @@
       <div class="secret-1-content row g-3 align-items-center">
         <div id="secret-1-guide-zone" class="col-12 col-lg-12"><div id="secret-1-guide"></div><div id="secret-1-guide-audio" class="secret-1-audio" aria-label="קריינות ההנחיה"></div></div>
         <div id="secret-1-reading" class="col-12 col-lg-8" role="region" aria-labelledby="secret-1-book-title" hidden>
-          <div id="secret-1-book-actions" class="secret-1-book-actions" hidden><button id="secret-1-replay" type="button" class="asset-button">האזנה חוזרת</button><button id="secret-1-close-book" type="button" class="asset-button">סגירת הספר</button></div>
           <div class="secret-1-reading-composition">
             <article id="secret-1-open-book" class="secret-1-open-book" data-phase="closed">
               <div class="secret-1-pages">
@@ -66,6 +65,7 @@
             </article>
             <div class="secret-1-narrator"><div id="secret-1-narrator-figure"></div><span>הינשופה</span><div id="secret-1-book-audio" class="secret-1-audio" aria-label="קריינות הינשופה"></div></div>
           </div>
+          <div id="secret-1-book-actions" class="secret-1-book-actions" hidden><button id="secret-1-close-book" type="button" class="asset-button">סגירת הספר</button><button id="secret-1-replay" type="button" class="asset-button">האזנה חוזרת</button></div>
         </div>
       </div>
       <div class="discovery-shelf" aria-describedby="books-status"><ol id="discovery-books" class="discovery-books"></ol><div class="wood-shelf" aria-hidden="true"></div></div>

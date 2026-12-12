@@ -13,7 +13,8 @@ export function createBookCard(book, { highlight = null, interactiveSurname = fa
   const fields = [['title', 'שם הספר', book.title], ['author', 'שם המחבר', `${book.firstName} ${book.surname}`], ['genre', 'ז׳אנר', book.genre], ['year', 'שנת הוצאה', book.year]];
   const list = document.createElement('dl');
   fields.forEach(([key, label, value]) => {
-    const term = document.createElement('dt'); term.className = 'visually-hidden'; term.textContent = label;
+    const row = document.createElement('div'); row.className = `book-field-row book-field-row-${key}`;
+    const term = document.createElement('dt'); term.className = 'book-label'; term.textContent = label;
     const entry = document.createElement('dd'); entry.className = `book-field book-field-${key}`; entry.dataset.field = key;
     if (highlight === key) entry.classList.add('field-highlight');
     const choice = (text, part, className = '') => {
@@ -29,7 +30,7 @@ export function createBookCard(book, { highlight = null, interactiveSurname = fa
       }
     } else if (interactiveSurname && key !== 'year') entry.append(choice(value, key));
     else entry.textContent = value;
-    list.append(term, entry);
+    row.append(term, entry); list.append(row);
   });
   card.append(list);
   const caption = document.createElement('figcaption'); caption.className = 'sample-note'; caption.textContent = 'כרטיס ספר לתרגול';

@@ -15,13 +15,15 @@ export function initSecret3({ onComplete = () => {} } = {}) {
   const instruction = get('author-instruction');
   const live = get('author-announcement'), next = get('secret-3-next');
   const completion = get('secret-3-completion'), shelf = get('secret-3-shelf');
+  const feedback = document.createElement('p'); feedback.className = 'activity-feedback'; feedback.hidden = true;
+  feedback.setAttribute('role', 'status'); choices.insertAdjacentElement('afterend', feedback);
   const target = normalizeHebrew(sampleBook.surname);
   const original = [...sampleAuthors].sort((a, b) => compareHebrew(a.surname, b.surname));
   let visible = original, state = 'surname', activeLetter = -1, announcements = 0;
   const elements = new Map();
   const hebrewLetter = value => `${value}׳`;
   // Feedback is shown once, in the owl's bubble; the live region repeats it for screen readers.
-  function announce(value) { presentDialogue('secret-3', instruction.textContent && instruction.textContent !== value ? [value, instruction.textContent] : value, { reveal: true }); live.textContent = (++announcements) + '. ' + value; }
+  function announce(value) { feedback.textContent = value; feedback.hidden = false; presentDialogue('secret-3', instruction.textContent && instruction.textContent !== value ? [value, instruction.textContent] : value, { reveal: true }); live.textContent = (++announcements) + '. ' + value; }
   function letters(node, value, active) {
     node.replaceChildren();
     [...value].forEach((letter, index) => { const span = document.createElement(index === active ? 'mark' : 'span'); span.textContent = letter; node.append(span); });
@@ -52,6 +54,7 @@ export function initSecret3({ onComplete = () => {} } = {}) {
       button.classList.add('found-book'); button.setAttribute('aria-pressed', 'true');
       // The title now appears on the celebrated book's cover, so the plain title box stays hidden.
       get('found-book-title').textContent = author.title;
+      feedback.textContent = approved.secret3Correct; feedback.hidden = false;
       live.textContent = (++announcements) + '. ' + approved.secret3Correct; presentDialogue('secret-3', [approved.secret3Correct, approved.secret3ClosingOwl]);
       // The found book is celebrated first; the quiz opens only when the animation ends.
       const celebration = showFoundBook({ container: completion, book: sampleBook, nextLabel: next.textContent.trim(),

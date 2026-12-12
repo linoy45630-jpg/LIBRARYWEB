@@ -377,6 +377,85 @@ button.card-choice[aria-disabled="true"] { cursor: default; border-color: transp
   .integrated-dialogue.is-compact .guide-character img { max-height: 82px; }
 }
 
+/* 20 · Targeted layout and readability corrections ----------------------- */
+.progress-state { min-height: 1.15em; }
+
+/* Opening: copy on the right, owl and its controls on the left after Start. */
+body:has(#opening:not([hidden])) .library-environment::after {
+  background: linear-gradient(270deg, #092f32b5 0%, #092f3266 38%, #092f3208 68%),
+    radial-gradient(ellipse at 52% 44%, #0000 48%, #071f226b 100%);
+}
+
+/* Tighter stage rhythm: heading, activity and its actions read as one unit. */
+.library-page > :is(.lesson, .assessment, .completion) { gap: 10px; padding-top: 14px; }
+.library-page > :is(.lesson, .assessment) > .section-heading { min-height: 64px; padding-bottom: 8px; }
+.library-page > :is(.lesson, .assessment) > .integrated-dialogue { margin-block: -2px 0; }
+.library-page > .lesson .lesson-grid { row-gap: 12px; }
+.library-page > .lesson .discovery-shelf { padding-top: 2px; }
+#secret-1:not([data-book-state="closed"]) #secret-1-reading,
+#secret-1:not([data-book-state="closed"]) #secret-1-guide-zone { top: 58px; }
+#secret-1 #secret-1-book-actions { margin-bottom: 2px; }
+
+/* Card fields sit on quiet reading strips so artwork rules never cross text. */
+.book-card dl {
+  position: absolute;
+  inset: 14% 14% 17%;
+  z-index: 2;
+  display: grid;
+  grid-template-rows: repeat(4, minmax(0, 1fr));
+  gap: 3px;
+  margin: 0;
+}
+.book-field-row {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 3px 8px;
+  background: #fff3d6e8;
+  border-radius: 5px;
+  overflow: visible;
+}
+.book-label {
+  margin: 0 0 1px;
+  color: #6b2c18;
+  font-size: .72em;
+  font-weight: 800;
+  line-height: 1.1;
+}
+.book-card .book-field {
+  position: static;
+  width: auto;
+  margin: 0;
+  font-size: .9em;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+/* Icons retain distinct actions, with visible labels to remove ambiguity. */
+.narration-controls .narration-icon:not(.dialogue-next) {
+  width: auto;
+  min-width: 64px;
+  min-height: 54px;
+  height: auto;
+  padding: 5px 7px;
+  border-radius: 12px;
+  display: inline-flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.narration-controls .narration-icon:not(.dialogue-next)::after {
+  content: attr(data-label);
+  font-size: calc(10px * var(--text-scale, 1));
+  font-weight: 700;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+@media (max-width: 700px) {
+  .book-card dl { inset: 13% 12% 16%; }
+}
+
 @media (max-width: 575px) {
   html { scroll-padding-top: 12px; }
   body { font-size: calc(17px * var(--text-scale, 1)); }
@@ -942,4 +1021,59 @@ body:has(#opening:not([hidden])) .library-environment::after {
   .cinematic-opening .opening-dialogue-text { max-width: none; }
   .cinematic-opening > #intro-storyboard,
   .cinematic-opening.intro-active > #intro-storyboard { grid-row: 2; }
+}
+
+/* 21 · Final cascade: screenshot-driven corrections ---------------------- */
+.site-header .nav-links > li { min-width: 0; }
+.site-header .nav-links a,
+.site-header .nav-links a:hover,
+.site-header .nav-links a[aria-disabled="true"],
+.site-header .nav-links a[data-stage-status="available"],
+.site-header .nav-links a[data-stage-status="completed"],
+.site-header .nav-links a[aria-current="step"] {
+  box-sizing: border-box;
+  width: 100%; height: 54px; min-height: 54px;
+  padding: 4px 7px; border-width: 2px; border-color: transparent;
+  border-radius: 10px; line-height: 1.15;
+}
+.site-header .nav-links a[aria-disabled="true"] { border-style: dashed; border-color: #d9ccae80; }
+.site-header .nav-links a[data-stage-status="available"] { border-style: solid; border-color: #eac77e80; }
+.site-header .nav-links a[data-stage-status="completed"] { border-style: double; border-color: var(--gold-light); }
+.site-header .nav-links a[aria-current="step"] { border-style: solid; border-color: var(--gold); }
+
+.library-page > .cinematic-opening,
+.library-page > .cinematic-opening:not(.intro-active) {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(280px, .75fr);
+  grid-template-rows: minmax(430px, 1fr);
+  direction: ltr;
+  align-items: center;
+}
+.library-page > .cinematic-opening > .cinematic-heading,
+.library-page > .cinematic-opening:not(.intro-active) > .cinematic-heading,
+.library-page > .cinematic-opening.intro-active > .cinematic-heading {
+  grid-column: 2; grid-row: 1; justify-self: end;
+  direction: rtl; text-align: right;
+}
+.library-page > .cinematic-opening > #intro-storyboard,
+.library-page > .cinematic-opening.intro-active > #intro-storyboard { grid-column: 1 / -1; grid-row: 1; }
+.library-page > .cinematic-opening .opening-audio { left: 12px; right: auto; }
+
+@media (min-width: 1100px) {
+  :root { --header-h: 112px; }
+}
+@media (max-width: 700px) {
+  :root { --header-h: 232px; }
+  .library-page > .cinematic-opening,
+  .library-page > .cinematic-opening:not(.intro-active) {
+    grid-template-columns: 1fr; grid-template-rows: auto minmax(250px, 1fr);
+  }
+  .library-page > .cinematic-opening > .cinematic-heading,
+  .library-page > .cinematic-opening:not(.intro-active) > .cinematic-heading,
+  .library-page > .cinematic-opening.intro-active > .cinematic-heading {
+    grid-column: 1; grid-row: 1; justify-self: stretch; text-align: center;
+  }
+  .library-page > .cinematic-opening > #intro-storyboard,
+  .library-page > .cinematic-opening.intro-active > #intro-storyboard { grid-column: 1; grid-row: 2; }
+  .library-page > .cinematic-opening .opening-audio { left: 8px; right: 8px; width: auto; }
 }

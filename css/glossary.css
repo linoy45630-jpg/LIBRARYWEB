@@ -3,25 +3,448 @@
 :root { --text-scale: 1; }
 html[data-text-size="large"] { --text-scale: 1.25; font-size: 125%; }
 
-/* Header tools: glossary, text size and the parent guide, available at every stage. */
-.header-tools { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: flex-end; }
-.header-tools .header-tool {
-  min-height: 44px; min-width: 44px; padding: 6px 12px;
-  border: 1px solid #e0b867; border-radius: 8px;
-  background: #f6e2a8; color: #0b3336;
-  font: inherit; font-size: calc(14px * var(--text-scale, 1)); font-weight: 700; line-height: 1.2;
-  white-space: nowrap; cursor: pointer;
+/* Header: three independent rows that grow with their content. */
+.site-header .header-inner {
+  display: grid;
+  grid-template-columns: minmax(max-content, 1fr) minmax(0, 2fr);
+  grid-template-areas:
+    'brand tools'
+    'nav nav'
+    'status status';
+  align-items: center;
+  gap: 8px 18px;
+  height: auto;
+  padding-block: 10px;
+  direction: rtl;
 }
-.header-tools .header-tool:hover { background: #fff3d4; }
-.header-tools .header-tool:focus-visible { outline: 3px solid #fff3d4; outline-offset: 3px; }
-.header-tools .header-tool span[aria-hidden="true"] { display: inline-block; min-width: 1.6em; }
-@media (max-width: 1100px) {
-  .header-inner { flex-wrap: wrap; }
-  .header-tools { order: 3; width: 100%; justify-content: flex-start; }
+.site-header .brand { grid-area: brand; justify-self: start; }
+.site-header nav { grid-area: nav; width: 100%; min-width: 0; }
+.site-header .learner-context {
+  grid-area: status;
+  display: flex;
+  flex-flow: row wrap;
+  justify-content: space-between;
+  gap: 4px 18px;
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  padding-top: 5px;
+  border-top: 1px solid #f1c96840;
 }
-@media (max-width: 720px) {
-  .header-tools { grid-column: 1 / -1; gap: 4px; }
-  .header-tools .header-tool { flex: 1 1 0; padding-inline: 6px; white-space: normal; }
+
+/* Direct, compact secondary actions; DOM order is their RTL visual order. */
+.site-header .header-tools {
+  grid-area: tools;
+  justify-self: end;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 7px;
+  width: auto;
+  min-width: 0;
+  direction: rtl;
+}
+.site-header .header-tools .header-tool,
+.site-header .header-tools .parent-path-entry {
+  flex: 0 0 auto;
+  align-self: stretch;
+  min-width: 0;
+  min-height: 44px;
+  margin: 0;
+  padding: 6px 11px;
+  border: 1px solid #e0bd73;
+  border-radius: 8px;
+  background: #174f50;
+  color: #fff8e7;
+  font: inherit;
+  font-size: calc(13px * var(--text-scale, 1));
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: none;
+}
+.site-header .header-tools .header-tool:hover,
+.site-header .header-tools .parent-path-entry:hover {
+  background: #23696a;
+  color: #fff;
+}
+.site-header .header-tools .header-tool:focus-visible,
+.site-header .header-tools .parent-path-entry:focus-visible {
+  outline: 3px solid #fff3d4;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px #0a5cad;
+}
+.site-header .header-tools .header-tool span[aria-hidden="true"] { display: inline-block; min-width: 1.6em; }
+
+/* If the first row becomes crowded, tools receive their own row before nav. */
+@media (max-width: 900px) {
+  .site-header .header-inner {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'brand'
+      'tools'
+      'nav'
+      'status';
+    gap: 7px;
+  }
+  .site-header .brand { justify-self: start; }
+  .site-header .header-tools {
+    justify-self: stretch;
+    width: 100%;
+    justify-content: flex-start;
+  }
+}
+@media (max-width: 520px) {
+  .site-header .header-tools .header-tool,
+  .site-header .header-tools .parent-path-entry {
+    flex: 1 1 auto;
+    white-space: normal;
+    text-align: center;
+  }
+}
+
+/* Shared activity flow: heading → guide → activity → feedback → actions. */
+#secret-1, #secret-2, #secret-3, #assessment {
+  height: auto;
+  min-height: 0;
+  overflow: visible;
+}
+#secret-1 > *, #secret-2 > *, #secret-3 > *, #assessment > * { flex: 0 0 auto; min-width: 0; }
+
+/* Learning dialogue participates in document flow instead of using measured absolute coordinates. */
+.library-scene .integrated-dialogue.dialogue-flow {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(110px, 160px) minmax(0, 560px);
+  grid-template-areas: 'guide bubble' 'audio audio';
+  align-items: center;
+  justify-content: start;
+  gap: 8px 16px;
+  width: min(100%, 760px);
+  max-width: 100%;
+  height: auto !important;
+  margin: 0;
+  direction: rtl;
+}
+.library-scene .dialogue-flow .guide-characters {
+  grid-area: guide;
+  position: static;
+  display: block !important;
+  width: 100%;
+  min-width: 0;
+}
+.library-scene .dialogue-flow .guide-character {
+  position: static !important;
+  display: block;
+  width: 100%;
+  margin: 0;
+}
+.library-scene .dialogue-flow .guide-character:not([data-character="owl"]) { display: none; }
+.library-scene .dialogue-flow .guide-character img { display: block; width: 100% !important; height: auto !important; max-height: 150px !important; object-fit: contain; }
+.library-scene .dialogue-flow .speech-bubble {
+  grid-column: 1 !important;
+  grid-row: 1 !important;
+  grid-area: bubble;
+  position: relative !important;
+  inset: auto !important;
+  width: min(100%, 560px) !important;
+  max-width: 100%;
+  margin: 0;
+}
+.library-scene .dialogue-flow .dialogue-audio {
+  grid-area: audio;
+  position: static !important;
+  inset: auto !important;
+  width: 100%;
+  margin: 0;
+}
+
+/* One compact, keyboard-native disclosure for narration controls. */
+.library-scene .audio-options {
+  width: fit-content;
+  max-width: 100%;
+  margin: 4px 0 0;
+  padding: 0;
+  color: var(--ink);
+}
+.library-scene .audio-options > summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 6px 14px;
+  border: 2px solid var(--gold);
+  border-radius: 999px;
+  background: var(--teal-deep);
+  color: #fff3d6;
+  font-size: calc(14px * var(--text-scale, 1));
+  font-weight: 800;
+  cursor: pointer;
+  list-style: none;
+}
+.library-scene .audio-options > summary::-webkit-details-marker { display: none; }
+.library-scene .audio-options > summary::after { content: '＋'; margin-inline-start: 8px; }
+.library-scene .audio-options[open] > summary::after { content: '−'; }
+.library-scene .audio-options > :not(summary) { margin-top: 8px; }
+.library-scene .audio-options .narration-controls { display: flex; flex-wrap: wrap; gap: 6px; }
+
+/* Feedback grows below the activity it describes. */
+.activity-feedback {
+  width: 100%;
+  margin: 12px 0 0;
+  padding: 10px 14px;
+  border: 2px solid var(--line);
+  border-inline-start: 6px solid var(--teal);
+  border-radius: 8px;
+  background: #fffaf0;
+  color: var(--ink);
+  font-size: calc(17px * var(--text-scale, 1));
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.activity-feedback[data-state="correct"] { border-inline-start-color: #28733f; background: #edf7e9; }
+.activity-feedback[data-state="incorrect"] { border-inline-start-color: #9a3c30; background: #fff0e9; }
+
+/* Secret 1: all reading elements remain in flow, followed by book actions and the shelf. */
+#secret-1 .secret-1-content.row { display: contents; }
+#secret-1 #secret-1-guide-zone,
+#secret-1 #secret-1-reading,
+#secret-1 .discovery-shelf,
+#secret-1 #books-status,
+#secret-1 .section-bottom {
+  position: static !important;
+  inset: auto !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  height: auto !important;
+  margin: 0 !important;
+}
+#secret-1 #secret-1-guide-zone { order: 2; }
+#secret-1:not([data-book-state="closed"]) #secret-1-guide .speech-bubble,
+#secret-1:not([data-book-state="closed"]) #secret-1-guide-audio { display: block !important; }
+#secret-1 #secret-1-reading { order: 3; padding: 0; z-index: auto; }
+#secret-1 .discovery-shelf { order: 4; visibility: visible !important; pointer-events: auto !important; padding-top: 14px; }
+#secret-1 #books-status { order: 5; }
+#secret-1 #secret-1-result { order: 6; }
+#secret-1 .section-bottom { order: 7; }
+#secret-1 #secret-1-book-actions { margin: 10px 0 0; justify-content: center; }
+#secret-1 .secret-1-reading-composition { grid-template-columns: minmax(0, 1fr); }
+#secret-1 .secret-1-narrator { display: none !important; }
+#secret-1 .discovery-books { display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)); height: auto !important; gap: 18px !important; }
+#secret-1 .discovery-books > li { width: auto !important; height: auto !important; }
+#secret-1 .discovery-books .discovery-book { width: min(100%, 175px) !important; height: 230px !important; }
+
+/* Secrets 2–3: card at the right, choices at the left; feedback stays with choices. */
+#secret-2 .lesson-grid, #secret-3 .lesson-grid {
+  display: grid;
+  grid-template-columns: minmax(240px, .72fr) minmax(0, 1.55fr);
+  align-items: start;
+  gap: 20px;
+  width: 100%;
+  margin: 0;
+  direction: rtl;
+}
+#secret-2 .lesson-grid > *, #secret-3 .lesson-grid > * { width: auto; max-width: none; padding: 0; }
+#secret-2 .genre-shelves { align-content: start; }
+#secret-3 .author-shelf ul { display: flex; flex-wrap: wrap; align-items: end; direction: rtl; }
+#secret-3 .author-shelf li { flex: 1 1 120px; min-width: 105px; }
+#secret-3 .shelf-book :is(span, strong) { overflow-wrap: anywhere; }
+#secret-1 .section-bottom, #secret-2 .section-bottom, #secret-3 .section-bottom { position: static !important; margin-top: 8px; }
+
+/* Assessment always keeps prompt/context before answers and actions after feedback. */
+#assessment #assessment-question,
+#assessment .assessment-question-body,
+#assessment .question-controls { width: 100%; min-width: 0; height: auto; }
+#assessment #assessment-question {
+  display: flex;
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  justify-content: flex-start;
+}
+#assessment .assessment-question-body { display: flex; flex-direction: column; gap: 14px; }
+#assessment .assessment-context-card { order: -1; align-self: center; }
+#assessment .question-controls { overflow: visible; }
+#assessment .single-option, #assessment .assessment-cards li { height: auto; min-height: 52px; overflow-wrap: anywhere; }
+#assessment #assessment-feedback { order: 10; }
+#assessment #assessment-question > :is(.asset-button, .text-link) { order: 11; align-self: center; }
+
+/* Narrow layouts and enlarged text use one natural reading column. */
+@media (max-width: 900px) {
+  .library-scene .integrated-dialogue.dialogue-flow {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'guide' 'bubble' 'audio';
+  }
+  .library-scene .dialogue-flow .guide-characters { width: min(130px, 40vw); justify-self: start; }
+  #secret-1 .secret-1-pages { grid-template-columns: minmax(0, 1fr); }
+  #secret-1 .secret-1-pages::after { display: none; }
+  #secret-1 .secret-1-page { min-height: 0; }
+  #secret-1 .discovery-books { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #secret-2 .lesson-grid, #secret-3 .lesson-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 430px) {
+  #secret-1 .discovery-books { grid-template-columns: minmax(0, 1fr); }
+}
+html[data-text-size="large"] .library-scene .integrated-dialogue.dialogue-flow {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: 'guide' 'bubble' 'audio';
+}
+html[data-text-size="large"] #secret-1 .secret-1-pages,
+html[data-text-size="large"] #secret-2 .lesson-grid,
+html[data-text-size="large"] #secret-3 .lesson-grid { grid-template-columns: minmax(0, 1fr); }
+html[data-text-size="large"] #secret-1 .secret-1-pages::after { display: none; }
+
+/* Two-column lesson shell: guide 30% at the right, activity 70% at the left. */
+@media (min-width: 901px) {
+  html:not([data-text-size="large"]) :is(#secret-1, #secret-2, #secret-3, #assessment) {
+    display: grid;
+    grid-template-columns: minmax(240px, 3fr) minmax(0, 7fr);
+    grid-auto-flow: row;
+    align-items: start;
+    column-gap: clamp(22px, 3vw, 42px);
+    row-gap: 14px;
+    direction: rtl;
+  }
+  html:not([data-text-size="large"]) :is(#secret-1, #secret-2, #secret-3, #assessment) > .section-heading {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+  html:not([data-text-size="large"]) #secret-1 #secret-1-guide-zone,
+  html:not([data-text-size="large"]) :is(#secret-2, #secret-3, #assessment) > .integrated-dialogue {
+    grid-column: 1;
+    grid-row: 2 / span 20;
+    align-self: start;
+    position: relative;
+    top: auto;
+    width: 100%;
+    max-width: none;
+  }
+  html:not([data-text-size="large"]) #secret-1 :is(#secret-1-reading, .discovery-shelf, #books-status, #secret-1-result, .section-bottom),
+  html:not([data-text-size="large"]) #secret-2 :is(.lesson-grid, #secret-2-transition, .section-bottom),
+  html:not([data-text-size="large"]) #secret-3 :is(.lesson-grid, #found-book-title, #secret-3-completion, .section-bottom),
+  html:not([data-text-size="large"]) #assessment :is(#assessment-progress, #assessment-question, .stage-note) {
+    grid-column: 2;
+    width: 100%;
+    max-width: none;
+  }
+}
+
+/* Within the guide column: bubble, owl, then the disclosure and its controls. */
+.library-scene .integrated-dialogue.dialogue-flow {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  grid-template-areas: 'bubble' 'guide' 'audio' !important;
+  justify-items: stretch;
+  align-items: start;
+  width: 100%;
+  max-width: 100%;
+}
+.library-scene .dialogue-flow .speech-bubble {
+  aspect-ratio: auto;
+  min-height: 0;
+  padding: 20px 22px 24px;
+  border: 3px solid #c9962d;
+  border-radius: 24px;
+  background: linear-gradient(#fff8e7, #f4ddb1);
+  box-shadow: inset 0 0 0 3px #0b5b5d, 0 8px 20px #0003;
+}
+.library-scene .dialogue-flow .speech-bubble-art { display: none; }
+.library-scene .dialogue-flow .speech-bubble .speech-bubble-inner {
+  position: relative;
+  inset: auto;
+  width: auto;
+  min-height: 0;
+  color: var(--ink);
+}
+.library-scene .dialogue-flow .speech-bubble-inner > :is(strong, p) { color: var(--ink); text-shadow: none; }
+.library-scene .dialogue-flow .guide-characters {
+  grid-column: 1 !important;
+  grid-row: 2 !important;
+  width: min(170px, 72%);
+  justify-self: start;
+  margin-top: 4px;
+}
+.library-scene .dialogue-flow .guide-character img { max-height: 170px !important; }
+.library-scene .dialogue-flow .dialogue-audio { justify-self: start; }
+#secret-1 #secret-1-guide-audio { width: 100%; margin-top: 6px; }
+
+/* Activity-side actions keep the eye in the same right-aligned column. */
+#secret-1 #secret-1-book-actions,
+#secret-1 .section-bottom,
+#secret-2 .section-bottom,
+#secret-3 .section-bottom {
+  justify-content: flex-start;
+  direction: rtl;
+}
+#secret-1 .discovery-books { direction: rtl; justify-content: start; }
+#secret-1 .discovery-books .discovery-book { height: auto !important; min-height: 230px; }
+
+/* The quiz prompt is visible in the activity column and actions follow answers. */
+#assessment .assessment-question-title {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  color: var(--teal-deep);
+  text-align: right;
+  font-size: calc(clamp(21px, 2.2vw, 28px) * var(--text-scale, 1));
+  line-height: 1.5;
+}
+#assessment .assessment-check { order: 10 !important; align-self: flex-start; }
+#assessment #assessment-feedback { order: 11 !important; }
+#assessment .assessment-next { order: 12 !important; align-self: flex-start; }
+
+/* Narrow and enlarged layouts: guide first, then the full-width activity. */
+@media (max-width: 900px) {
+  :is(#secret-1, #secret-2, #secret-3, #assessment) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 12px;
+  }
+  :is(#secret-1, #secret-2, #secret-3, #assessment) > *,
+  #secret-1 .secret-1-content.row > * {
+    grid-column: 1 !important;
+    grid-row: auto !important;
+  }
+  .library-scene .integrated-dialogue.dialogue-flow {
+    grid-template-columns: minmax(100px, 150px) minmax(0, 1fr) !important;
+    grid-template-areas: 'guide bubble' '. audio' !important;
+    align-items: start;
+    column-gap: 12px;
+  }
+  .library-scene .dialogue-flow .guide-characters { width: 100%; justify-self: start; }
+  .library-scene .dialogue-flow .guide-characters { grid-column: 1 !important; grid-row: 1 !important; }
+  .library-scene .dialogue-flow .speech-bubble { grid-column: 2 !important; grid-row: 1 !important; }
+  .library-scene .dialogue-flow .dialogue-audio { grid-column: 2 !important; grid-row: 2 !important; }
+}
+html[data-text-size="large"] :is(#secret-1, #secret-2, #secret-3, #assessment) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 14px;
+}
+html[data-text-size="large"] :is(#secret-1, #secret-2, #secret-3, #assessment) > *,
+html[data-text-size="large"] #secret-1 .secret-1-content.row > * {
+  grid-column: 1 !important;
+  grid-row: auto !important;
+}
+html[data-text-size="large"] .library-scene .integrated-dialogue.dialogue-flow {
+  grid-template-columns: minmax(0, 1fr) !important;
+  grid-template-areas: 'guide' 'bubble' 'audio' !important;
+  align-items: start;
+}
+html[data-text-size="large"] .library-scene .dialogue-flow .guide-characters { grid-column: 1 !important; grid-row: 1 !important; }
+html[data-text-size="large"] .library-scene .dialogue-flow .speech-bubble { grid-column: 1 !important; grid-row: 2 !important; }
+html[data-text-size="large"] .library-scene .dialogue-flow .dialogue-audio { grid-column: 1 !important; grid-row: 3 !important; }
+@media (max-width: 520px) {
+  .library-scene .integrated-dialogue.dialogue-flow,
+  html[data-text-size="large"] .library-scene .integrated-dialogue.dialogue-flow {
+    grid-template-columns: minmax(0, 1fr) !important;
+    grid-template-areas: 'guide' 'bubble' 'audio' !important;
+  }
+  .library-scene .dialogue-flow .guide-characters { width: min(130px, 42vw); }
+  .library-scene .dialogue-flow .guide-characters { grid-column: 1 !important; grid-row: 1 !important; }
+  .library-scene .dialogue-flow .speech-bubble { grid-column: 1 !important; grid-row: 2 !important; }
+  .library-scene .dialogue-flow .dialogue-audio { grid-column: 1 !important; grid-row: 3 !important; }
 }
 
 /* Glossary dialog */

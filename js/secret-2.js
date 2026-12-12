@@ -9,6 +9,9 @@ export function initSecret2({ onComplete = () => {} } = {}) {
   const transition = section.querySelector('#secret-2-transition');
   const next = section.querySelector('#secret-2-next');
   const genreField = section.querySelector('.book-field-genre');
+  const feedback = document.createElement('p');
+  feedback.className = 'activity-feedback'; feedback.hidden = true;
+  feedback.setAttribute('role', 'status'); shelves.insertAdjacentElement('afterend', feedback);
   let completed = false;
   let lastSelection = null;
   let attempts = 0;
@@ -41,6 +44,7 @@ export function initSecret2({ onComplete = () => {} } = {}) {
       shelf.classList.toggle('is-correct', correct);
       state.textContent = correct ? 'המדף המתאים' : 'נסו שוב';
       const message = correct ? approved.secret2Correct : approved.secret2Incorrect;
+      feedback.textContent = message; feedback.hidden = false; feedback.dataset.state = correct ? 'correct' : 'incorrect';
       // Feedback appears once, in the owl's bubble; the live region repeats it for screen readers.
       if (!correct) presentDialogue('secret-2', { character: 'owl', text: message, expression: 'thinking' }, { reveal: true });
       // Attempt number ensures repeated identical errors produce a changed live

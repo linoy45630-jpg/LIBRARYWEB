@@ -30,10 +30,8 @@ export function initDialogueController({ video = false, initialStage = 'opening'
   proposal.className = 'dialogue-proposal'; proposal.textContent = 'נוסח מקשר מוצע — טרם אושר כקריינות הסרטון'; proposal.hidden = true;
   status.className = 'narration-status'; status.setAttribute('role', 'status');
   const controls = document.createElement('div'); controls.className = 'narration-controls dialogue-navigation';
-  const secondaryControls = document.createElement('div'); secondaryControls.className = 'narration-controls narration-secondary';
   const audioOptions = document.createElement('details'); audioOptions.className = 'audio-options';
-  const audioSummary = document.createElement('summary'); audioSummary.textContent = 'בקרות שמע נוספות';
-  audioOptions.append(audioSummary, secondaryControls);
+  const audioSummary = document.createElement('summary'); audioSummary.textContent = 'בקרות שמע';
   const audioTray = document.createElement('div'); audioTray.className = 'dialogue-audio';
   const progressLabel = document.createElement('span'); progressLabel.className = 'dialogue-progress'; progressLabel.setAttribute('role','status');
   let stage = null, lines = [], position = 0, current = null, viewToken = 0, cinematic = false, bookPresentation = null, destroyed = false, openingStarted = false;
@@ -59,14 +57,17 @@ export function initDialogueController({ video = false, initialStage = 'opening'
     // Voice verification and provisional-source notes belong in review documentation.
     voiceNotice.textContent = ''; voiceNotice.hidden = true;
   } });
-  function setIcon(node, label, glyph) { node.setAttribute('aria-label', label); node.title = label; node.querySelector('span').textContent = glyph; }
+  function setIcon(node, label, glyph) {
+    node.setAttribute('aria-label', label); node.title = label; node.querySelector('span').textContent = glyph;
+    node.dataset.label = label.includes('המשך') ? 'המשך' : label.includes('השה') ? 'השהיה' : label.includes('עציר') ? 'עצירה' : label.includes('חוזרת') ? 'האזנה חוזרת' : label.includes('השתק') ? 'השתקה' : '';
+  }
   // Every narration control is shown directly, with no extra menu to open.
   function button(label, glyph, action, container = controls) {
     const node = document.createElement('button'); node.type = 'button'; node.className = 'narration-icon';
     const icon = document.createElement('span'); icon.setAttribute('aria-hidden', 'true'); node.append(icon); setIcon(node, label, glyph);
     node.addEventListener('click', action); container.append(node); return node;
   }
-  button('השמעה חוזרת של התוכן וההנחיות בעמוד הזה', '↻', replayAll, controls);
+  const replay = button('השמעה חוזרת של התוכן וההנחיות בעמוד הזה', '↻', replayAll, controls);
   const pause = button('השהיית הקראה', 'Ⅱ', () => speech.state === 'paused' ? speech.resume() : speech.pause(), controls); pause.disabled = true;
   button('עצירת הקראה', '■', () => speech.stop());
   const mute = button('השתקת קריינות', '♪', () => { const muted = speech.toggleMute(); setIcon(mute, muted ? 'ביטול השתקה' : 'השתקת קריינות', muted ? '×♪' : '♪'); mute.setAttribute('aria-pressed', String(muted)); }); mute.setAttribute('aria-pressed', 'false');
@@ -75,7 +76,8 @@ export function initDialogueController({ video = false, initialStage = 'opening'
   activation.addEventListener('click', () => { if (cinematic && intro.paused) intro.resume(); speech.enable(); });
   function placeControls(target) {
     if (stage === 'opening') { target.append(status, voiceNotice); return; }
-    target.append(activation, controls, progressLabel, status, voiceNotice);
+    audioOptions.replaceChildren(audioSummary, activation, controls, progressLabel, status, voiceNotice);
+    target.append(audioOptions);
   }
   function nextLine() { if (position + 1 < lines.length) { position++; show(); } }
   // While narration plays, the owl moves through every bubble of the stage by itself.
@@ -129,7 +131,9 @@ export function initDialogueController({ video = false, initialStage = 'opening'
     if(destroyed||bookPresentation||!lines[position])return;
     if(stage === 'opening')return;
     const limit=layout.fit(lines[position],paginateDialogue);
-    if(limit!==segmentLimit)show(true,segments[segmentIndex]?.start||0);
+    // A resize or text-size change may repaginate the same text. It must not
+    // start the narration again; replay remains an explicit learner action.
+    if(limit!==segmentLimit)show(false,segments[segmentIndex]?.start||0);
   }});
   const cinema = document.getElementById('cinematic-stage');
   const sequencePause = document.getElementById('intro-pause');
@@ -163,6 +167,7 @@ export function initDialogueController({ video = false, initialStage = 'opening'
   function endBookPresentation() {
     if (!bookPresentation) return;
     viewToken++; speech.stop();
+    replay.hidden = false;
     const guide = bookPresentation.guide; bookPresentation = null; characters.restore();
     lines = guide.lines; position = guide.position; show(false,guide.segmentStart);
   }
@@ -174,10 +179,12 @@ export function initDialogueController({ video = false, initialStage = 'opening'
       const guide = { lines, position, segmentStart:segments[segmentIndex]?.start||0 };
       if (event.guideText) { lines = [normalizeDialogue(event.guideText)]; position = 0; show(false); }
       viewToken++; bookPresentation = { entry: event.lines[0], guide };
-      characters.place('owl', document.getElementById(event.characterTarget));
+      replay.hidden = true;
       panel.dataset.presentation = 'book'; next.hidden = true;
       progressLabel.hidden = true;
-      placeControls(document.getElementById(event.controlTarget));
+      // The owl stays in the stage guide. Book-specific replay/close actions
+      // remain directly below the open book, so there is no duplicate replay.
+      placeControls(document.getElementById('secret-1-guide-audio') || audioTray);
       speech.setLine(bookPresentation.entry); return;
     }
     if (stage === 'secret-1' && event.presentation === 'book-close') { endBookPresentation(); return; }
