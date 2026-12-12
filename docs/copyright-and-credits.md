@@ -18,7 +18,7 @@
 ## פיתוח, תוכן וקריינות
 
 - האתר והתוכן פותחו ונערכו בסיוע הכלים ChatGPT של OpenAI ו־Claude של Anthropic.
-- הקריינות היא קול סינתטי בעברית (he-IL-HilaNeural) של Microsoft Azure, שהופק באמצעות הכלי הפתוח edge-tts. קובצי הקול נמצאים ב־`assets/audio`, והתסריט שלהם ב־`narration/narration_script.json`.
+- הקריינות היא קול סינתטי מוכן בעברית (he-IL-HilaNeural) של Microsoft, שהופק ב־12.12.2026 בשירות Azure AI Speech במסלול Standard S0 (מנוי Azure for Students). לפי תנאי Microsoft, משתמשי שירות ה־TTS בתשלום רשאים להשתמש בפלט הקולי, כולל הפצה. קובצי הקול נמצאים ב־`assets/audio`, התסריט שלהם ב־`narration/narration_script.json`, וההפקה מתבצעת באמצעות `narration/run_narration_azure.bat`. גרסה קודמת של הקבצים הופקה בכלי edge-tts והוחלפה.
 - הספרים, שמות המחברים והספרייה הם דוגמאות בדיוניות לצורך הלמידה.
 - מצגת שיעור 5 שימשה כמקור להנחיות SCORM בלבד ואינה נכללת באתר או בחבילת ה־ZIP.
 

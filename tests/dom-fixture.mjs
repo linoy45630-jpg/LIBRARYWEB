@@ -17,6 +17,16 @@ export function createTestDocument() {
         node.parentNode = this; this.children.push(node);
       }
     }
+    // Supports the positions used by production code (beforebegin/afterbegin/beforeend/afterend).
+    insertAdjacentElement(position, node) {
+      const parent = this.parentNode;
+      if (node.parentNode) node.parentNode.children.splice(node.parentNode.children.indexOf(node), 1);
+      if (position === 'afterbegin') { node.parentNode = this; this.children.unshift(node); }
+      else if (position === 'beforeend') { node.parentNode = this; this.children.push(node); }
+      else if (parent) { const index = parent.children.indexOf(this) + (position === 'afterend' ? 1 : 0); node.parentNode = parent; parent.children.splice(index, 0, node); }
+      else return null;
+      return node;
+    }
     replaceChildren(...nodes) { for (const child of this.children) child.parentNode = null; this.children = []; this.append(...nodes); }
     setAttribute(key, value) { this.attributes[key] = String(value); }
     getAttribute(key) { return this.attributes[key]; }

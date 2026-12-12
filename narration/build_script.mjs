@@ -1,6 +1,6 @@
 // Builds narration_script.json from the site's own text, so the recordings always
 // match what is on screen. Run: node narration/build_script.mjs
-// Then run run_narration.bat (or: python generate_narration.py <ids>) to record.
+// Then run run_narration_azure.bat (or: python generate_narration_azure.py <ids>) to record.
 import { writeFileSync, readFileSync, existsSync } from 'node:fs';
 import { approved } from '../js/content.js';
 import { secret3SupportCopy, sampleBook } from '../js/provisional-content.js';
