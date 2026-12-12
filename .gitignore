@@ -19,3 +19,15 @@ dist/
 # Redundant image extracts from the unrelated presentation.
 # Keep local inspection copies; these are not website or instructional assets.
 docs/inspection/brief-*.png
+
+# Local working materials kept on the developers' computers only (not part of the website or the SCORM package).
+assets/derived/background-experiments/
+docs/inspection/*
+!docs/inspection/owl-only-revision-2026-12-11.txt
+!docs/inspection/revised-spec-2026-11-09.txt
+docs/*.pptx
+docs/CLAUDE_UI_PROMPT.md
+assets/חמשת מצבי הרוח של תולי*.png
+narration/generate_narration.py
+narration/run_narration.bat
+_github-upload/
