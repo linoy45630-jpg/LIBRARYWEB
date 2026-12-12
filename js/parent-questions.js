@@ -6,7 +6,7 @@ export function gradeParentAnswers(questions, answers) {
   return questions.map((question, index) => question.correct === answers[index]);
 }
 
-export function createParentQuestions(questions, { final = false, results = [] } = {}) {
+export function createParentQuestions(questions, { final = false, results = [], onComplete = () => {} } = {}) {
   const form = document.createElement('form');
   form.className = 'parent-questions';
   const checks = questions.map((question, index) => {
@@ -65,7 +65,8 @@ export function createParentQuestions(questions, { final = false, results = [] }
   form.addEventListener('submit', event => {
     event.preventDefault();
     if (submit.disabled) return;
-    const grades = gradeParentAnswers(questions, answers());
+    const values = answers();
+    const grades = gradeParentAnswers(questions, values);
     if (!grades) return;
     checks.forEach(({ field, feedback }, index) => {
       const correct = grades[index];
@@ -83,6 +84,11 @@ export function createParentQuestions(questions, { final = false, results = [] }
       retry.focus();
       submit.hidden = true;
       submit.disabled = true;
+      onComplete(questions.map((question, index) => ({
+        id: question.id,
+        value: values[index],
+        correct: question.correct
+      })));
     }
   });
 

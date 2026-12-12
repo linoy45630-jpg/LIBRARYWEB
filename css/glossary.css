@@ -268,6 +268,8 @@ html[data-text-size="large"] { --text-scale: 1.25; font-size: 125%; }
 #assessment .question-controls { overflow: visible; }
 #assessment .single-option, #assessment .assessment-cards li { height: auto; min-height: 52px; overflow-wrap: anywhere; }
 #assessment #assessment-feedback { order: 10; }
+/* In the column layout a 100% flex-basis would mean 100% of the height, so items size to their content. */
+#assessment #assessment-question > * { flex: 0 0 auto; }
 #assessment #assessment-question > :is(.asset-button, .text-link) { order: 11; align-self: center; }
 
 /* Narrow layouts and enlarged text use one natural reading column. */

@@ -81,7 +81,7 @@ function createIllustration(index) {
   return illustration;
 }
 
-export function initParentPath(stopChildAudio) {
+export function initParentPath(stopChildAudio, onQuizComplete) {
   const dialog = document.getElementById('parent-path');
   if (!dialog) return;
   const title = dialog.querySelector('h1');
@@ -128,7 +128,7 @@ export function initParentPath(stopChildAudio) {
 
   const quiz = section('quiz', 'בוחן מסכם');
   quiz.append(createParentQuestions(parentContent.quiz.map((question, index) => ({ ...question, id: index + 1 })), {
-    final: true, results: parentContent.results
+    final: true, results: parentContent.results, onComplete: onQuizComplete
   }), jumpButton('חזרה לפרקים', chapters[0].firstElementChild));
   nav.append(jumpButton('בוחן מסכם', quiz.firstElementChild));
 

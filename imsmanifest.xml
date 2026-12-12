@@ -13,7 +13,7 @@
       <title>בין השורות — מוצאים ספר בספרייה</title>
       <item identifier="LIBRARYWEB_ITEM" identifierref="LIBRARYWEB_RESOURCE" isvisible="true">
         <title>מוצאים ספר בספרייה</title>
-        <adlcp:masteryscore>100</adlcp:masteryscore>
+        <adlcp:masteryscore>60</adlcp:masteryscore>
       </item>
     </organization>
   </organizations>

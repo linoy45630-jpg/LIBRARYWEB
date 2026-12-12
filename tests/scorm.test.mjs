@@ -47,7 +47,7 @@ export function runScormTests() {
     service.init();
     assert.equal(fixture.wrapper.version, '1.2');
     assert.equal(service.learnerName, 'רון לוי');
-    assert.deepEqual(fixture.calls.get, ['cmi.core.lesson_mode', 'cmi.core.student_name']);
+    assert.deepEqual(fixture.calls.get, ['cmi.core.lesson_mode', 'cmi.core.student_name', 'cmi.core.lesson_status']);
     assert.equal(service.saveLocation('secret-2'), true);
     assert.deepEqual(fixture.calls.set.at(-1), ['cmi.core.lesson_location', 'secret-2']);
     assert.equal(fixture.calls.save, 1);
@@ -96,6 +96,45 @@ export function runScormTests() {
     assert.equal(service.completeAssessment(buildAssessmentInteractions(completedSubmission())).ok, false);
     assert.equal(fixture.calls.save, 0);
     assert.equal(service.submitted, false);
+  });
+
+  test('Wrong child answers report the earned grade and a failed status below 60', () => {
+    const fixture = wrapperFixture();
+    const service = createScormService({ wrapper: fixture.wrapper });
+    service.init();
+    const answers = completedSubmission().map((answer, i) => i < 2 ? answer : { ...answer, value: 0, passed: false });
+    assert.equal(service.completeAssessment(buildAssessmentInteractions(answers)).ok, true);
+    const writes = Object.fromEntries(fixture.calls.set);
+    assert.equal(writes['cmi.core.score.raw'], '40');
+    assert.equal(writes['cmi.core.lesson_status'], 'failed');
+    assert.equal(writes['cmi.interactions.4.result'], 'wrong');
+  });
+
+  test('A recorded child grade is protected when the same LMS attempt reopens', () => {
+    const fixture = wrapperFixture({ values: { 'cmi.core.lesson_status': 'failed', 'cmi.core.score.raw': '0' } });
+    const service = createScormService({ wrapper: fixture.wrapper });
+    service.init();
+    assert.equal(service.savedChildScore, 0);
+    assert.equal(service.completeAssessment(buildAssessmentInteractions(completedSubmission())).duplicate, true);
+    assert.deepEqual(fixture.calls.set, []);
+  });
+
+  test('Parent quiz reports a separate objective and leaves the child grade and status intact', () => {
+    const fixture = wrapperFixture({ values: {
+      'cmi.core.lesson_status': 'passed', 'cmi.core.score.raw': '80',
+      'cmi.objectives._count': '2', 'cmi.objectives.1.id': 'parent_assessment', 'cmi.interactions._count': '5'
+    } });
+    const service = createScormService({ wrapper: fixture.wrapper });
+    service.init();
+    assert.equal(service.completeParentAssessment([{id: 1, value: 1, correct: 1}, {id: 2, value: 1, correct: 0}]).ok, true);
+    const writes = Object.fromEntries(fixture.calls.set);
+    assert.equal(writes['cmi.objectives.1.id'], 'parent_assessment');
+    assert.equal(writes['cmi.objectives.1.score.raw'], '50');
+    assert.equal(writes['cmi.interactions.5.objectives.0.id'], 'parent_assessment');
+    assert.equal(writes['cmi.interactions.6.id'], 'parent_q2');
+    assert.equal(writes['cmi.interactions.6.result'], 'wrong');
+    assert.ok(fixture.calls.set.every(([field]) => !field.startsWith('cmi.core.')));
+    assert.equal(service.savedChildScore, 80);
   });
 
   test('SCORM session closes once and no writes occur after quit', () => {

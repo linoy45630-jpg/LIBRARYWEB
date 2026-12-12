@@ -162,7 +162,7 @@ export function initDialogueController({ video = false, initialStage = 'opening'
     'secret-3': [approved.secret3Introduction, approved.secret3Explanation, approved.secret3LetterIntroduction, approved.secret3SurnamePrompt],
     assessment: [approved.assessmentIntroduction, approved.assessmentInstruction],
     // The heading and the three-step list stay on the page; the owl says only what is not shown there.
-    completion: [{ character: 'owl', text: approved.completionBody, expression: 'celebrating' }, approved.completionAction]
+    completion: [approved.completionAction]
   };
   function endBookPresentation() {
     if (!bookPresentation) return;
@@ -215,7 +215,9 @@ export function initDialogueController({ video = false, initialStage = 'opening'
       resetOpening();
     } else {
       const previous = saved.get(id);
-      presentDialogue(id, previous?.lines || initial[id], { position: previous?.position || 0, segmentStart:previous?.segmentStart||0 });
+      const feedback = id === 'completion' && document.getElementById('completion-feedback')?.textContent;
+      const entries = feedback ? [feedback, ...initial[id]] : initial[id];
+      presentDialogue(id, previous?.lines || entries, { position: previous?.position || 0, segmentStart:previous?.segmentStart||0 });
     }
   }
   function resetOpening() {

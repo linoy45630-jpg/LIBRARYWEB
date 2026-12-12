@@ -1,6 +1,11 @@
 const OFFLINE_LEARNER = 'לומדת או לומד יקרים';
 const ALLOWED_TYPES = new Set(['choice', 'sequencing']);
 const ALLOWED_RESULTS = new Set(['correct', 'wrong', 'neutral', 'unanticipated']);
+const PARENT_OBJECTIVE = 'parent_assessment';
+
+function scoreInteractions(interactions) {
+  return Math.round(100 * interactions.filter(item => item.result === 'correct').length / interactions.length);
+}
 
 function succeeded(value) {
   return value === true || value === 'true';
@@ -47,6 +52,9 @@ export function createScormService({ wrapper = globalThis.window?.pipwerks?.SCOR
   let reviewMode = false;
   let closed = false;
   let submitted = false;
+  let savedChildScore = null;
+  let childInteractionStart = null;
+  let childInteractionEnd = 0;
   let learnerName = OFFLINE_LEARNER;
 
   function notify(message, state = 'info') {
@@ -88,6 +96,15 @@ export function createScormService({ wrapper = globalThis.window?.pipwerks?.SCOR
     }
     reviewMode = get('cmi.core.lesson_mode') === 'review';
     learnerName = formatLearnerName(get('cmi.core.student_name'));
+    const lessonStatus = get('cmi.core.lesson_status');
+    if (lessonStatus === 'passed' || lessonStatus === 'failed') {
+      const raw = safeText(get('cmi.core.score.raw'));
+      const score = Number(raw);
+      if (raw && Number.isFinite(score) && score >= 0 && score <= 100) {
+        savedChildScore = score;
+        submitted = true;
+      }
+    }
     notify(reviewMode ? 'מצב צפייה: אפשר לעיין ביחידה, אך לא יישמרו שינויים.' : 'היחידה מחוברת למערכת הלמידה.', reviewMode ? 'review' : 'connected');
     return { connected, reviewMode, learnerName };
   }
@@ -109,6 +126,25 @@ export function createScormService({ wrapper = globalThis.window?.pipwerks?.SCOR
       && safeText(interaction.studentResponse).length > 0;
   }
 
+  function appendIndex(field) {
+    const count = Number.parseInt(get(field + '._count'), 10);
+    return Number.isSafeInteger(count) && count >= 0 ? count : 0;
+  }
+
+  function interactionWrites(interactions, start, objective) {
+    return interactions.flatMap((interaction, offset) => {
+      const base = `cmi.interactions.${start + offset}`;
+      return [
+        [base + '.id', interaction.id],
+        ...(objective ? [[base + '.objectives.0.id', objective]] : []),
+        [base + '.type', interaction.type],
+        [base + '.student_response', safeText(interaction.studentResponse)],
+        [base + '.correct_responses.0.pattern', safeText(interaction.correctResponse)],
+        [base + '.result', interaction.result]
+      ];
+    });
+  }
+
   function completeAssessment(interactions) {
     if (submitted) return { ok: true, duplicate: true };
     if (!connected) {
@@ -123,32 +159,59 @@ export function createScormService({ wrapper = globalThis.window?.pipwerks?.SCOR
       notify('לא ניתן היה להכין את נתוני הבוחן לשמירה.', 'error');
       return { ok: false };
     }
-    const count = Number.parseInt(get('cmi.interactions._count'), 10);
-    const start = Number.isFinite(count) && count >= 0 ? count : 0;
-    const writes = [];
-    interactions.forEach((interaction, offset) => {
-      const base = `cmi.interactions.${start + offset}`;
-      writes.push(
-        [base + '.id', interaction.id],
-        [base + '.type', interaction.type],
-        [base + '.student_response', safeText(interaction.studentResponse)],
-        [base + '.correct_responses.0.pattern', safeText(interaction.correctResponse)],
-        [base + '.result', interaction.result]
-      );
-    });
+    childInteractionStart ??= appendIndex('cmi.interactions');
+    childInteractionEnd = childInteractionStart + interactions.length;
+    const score = scoreInteractions(interactions);
+    const writes = interactionWrites(interactions, childInteractionStart);
     writes.push(
       ['cmi.core.score.min', '0'],
       ['cmi.core.score.max', '100'],
-      ['cmi.core.score.raw', '100'],
-      ['cmi.core.lesson_status', 'passed'],
+      ['cmi.core.score.raw', score],
+      ['cmi.core.lesson_status', score >= 60 ? 'passed' : 'failed'],
       ['cmi.core.lesson_location', 'completion']
     );
     if (!writes.every(([field, value]) => set(field, value)) || !save()) {
-      notify('שמירת תוצאות הבוחן נכשלה. אפשר ללחוץ שוב על כפתור הסיום.', 'error');
+      notify('שמירת תוצאות הבוחן נכשלה. אפשר לנסות לשמור שוב ממסך התוצאות.', 'error');
       return { ok: false };
     }
     submitted = true;
+    savedChildScore = score;
     notify('היחידה הושלמה והתוצאה נשמרה במערכת הלמידה.', 'success');
+    return { ok: true };
+  }
+
+  function completeParentAssessment(answers) {
+    if (!connected || reviewMode || closed) return { ok: !closed, offline: !connected, review: reviewMode };
+    if (!Array.isArray(answers) || !answers.length || !answers.every(answer =>
+      Number.isInteger(answer.id) && answer.id > 0 &&
+      [answer.value, answer.correct].every(value => Number.isInteger(value) && value >= 0 && value < 3)
+    )) return { ok: false };
+
+    const interactions = answers.map(answer => ({
+      id: `parent_q${answer.id}`,
+      type: 'choice',
+      studentResponse: String.fromCharCode(97 + answer.value),
+      correctResponse: String.fromCharCode(97 + answer.correct),
+      result: answer.value === answer.correct ? 'correct' : 'wrong'
+    }));
+    const count = appendIndex('cmi.objectives');
+    let index = 0;
+    while (index < count && get(`cmi.objectives.${index}.id`) !== PARENT_OBJECTIVE) index++;
+    const objective = `cmi.objectives.${index}`;
+    // A failed child save reserves the same interaction rows for its retry.
+    const start = Math.max(appendIndex('cmi.interactions'), childInteractionEnd);
+    const writes = [
+      [objective + '.id', PARENT_OBJECTIVE],
+      [objective + '.score.min', 0],
+      [objective + '.score.max', 100],
+      [objective + '.score.raw', scoreInteractions(interactions)],
+      [objective + '.status', 'completed'],
+      ...interactionWrites(interactions, start, PARENT_OBJECTIVE)
+    ];
+    if (!writes.every(([field, value]) => set(field, value)) || !save()) {
+      notify('שמירת תוצאות מסלול ההורים נכשלה.', 'error');
+      return { ok: false };
+    }
     return { ok: true };
   }
 
@@ -160,10 +223,11 @@ export function createScormService({ wrapper = globalThis.window?.pipwerks?.SCOR
   }
 
   return {
-    init, saveLocation, completeAssessment, quit,
+    init, saveLocation, completeAssessment, completeParentAssessment, quit,
     get connected() { return connected; },
     get reviewMode() { return reviewMode; },
     get learnerName() { return learnerName; },
+    get savedChildScore() { return savedChildScore; },
     get submitted() { return submitted; }
   };
 }

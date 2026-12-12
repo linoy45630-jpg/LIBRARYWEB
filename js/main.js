@@ -10,7 +10,7 @@ import { initSecret1 } from './secret-1.js';
 import { initSecret2 } from './secret-2.js';
 import { initSecret3 } from './secret-3.js';
 import { initLearningFlow } from './learning-flow.js';
-import { initAssessment } from './assessment.js';
+import { assessmentFeedback, initAssessment } from './assessment.js';
 import { buildAssessmentInteractions, initScormIntegration } from './scorm-service.js';
 
 document.querySelectorAll('[data-copy]').forEach(node => { node.textContent = approved[node.dataset.copy]; });
@@ -42,17 +42,32 @@ document.querySelector('#intro-replay')?.addEventListener('click', () => {
 
 });
 const scorm = initScormIntegration();
-const flow = initLearningFlow({ onVisit: stage => scorm.saveLocation(stage) });
+const flow = initLearningFlow({ onVisit: stage => { if (stage !== 'completion') scorm.saveLocation(stage); } });
 if (scorm.reviewMode) flow.unlockForReview();
 initSecret1({ onComplete: () => flow.complete('secret-1') });
 initSecret2({ onComplete: () => flow.complete('secret-2') });
 initSecret3({ onComplete: () => flow.complete('secret-3') });
-let assessment;
-assessment = initAssessment({ onComplete: () => {
-  scorm.completeAssessment(buildAssessmentInteractions(assessment.submission()));
-  flow.complete('assessment');
-  flow.visit('completion');
-} });
+const retrySave = document.getElementById('completion-save-retry');
+const savedResult = scorm.savedChildScore === null ? null : { score: scorm.savedChildScore };
+function showAssessmentResult({ score, correct, total }) {
+  const count = total ? ` (${correct} מתוך ${total} תשובות נכונות)` : '';
+  document.getElementById('completion-score').textContent = `הציון שלכם הוא ${score} מתוך 100${count}`;
+  document.getElementById('completion-feedback').textContent = assessmentFeedback(score);
+}
+function saveAssessment(result) {
+  retrySave.hidden = scorm.completeAssessment(buildAssessmentInteractions(result.submission)).ok;
+}
+const assessment = initAssessment({
+  savedResult,
+  onComplete(result) {
+    showAssessmentResult(result);
+    saveAssessment(result);
+    flow.complete('assessment');
+    flow.visit('completion');
+  },
+  onReview: () => flow.visit('completion')
+});
+retrySave.addEventListener('click', () => { if (assessment.result?.submission) saveAssessment(assessment.result); });
 
 const dialogue = initDialogueController({ video: !!introMedia.video,
   // Narration never starts behind the parent guide.
@@ -62,7 +77,12 @@ const dialogue = initDialogueController({ video: !!introMedia.video,
     flow.visit('secret-1');
   } });
 const stopChildAudio = () => { dialogue.speech.stop(); document.querySelector('#intro-media video')?.pause(); };
-initParentPath(stopChildAudio);
+initParentPath(stopChildAudio, answers => scorm.completeParentAssessment(answers));
 initGlossary({ onOpen: () => dialogue.speech.pause() });
 initTextSize();
 if (voicePreviewEnabled()) initVoicePreview(dialogue.speech);
+if (savedResult) {
+  showAssessmentResult(savedResult);
+  flow.unlockForReview();
+  flow.visit('completion', false);
+}
